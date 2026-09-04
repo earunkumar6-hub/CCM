@@ -1,0 +1,197 @@
+{
+  "records": [
+    {
+      "customer_name": "Rebecca Alston",
+      "customer_address_line1": "142 Windmere Lane",
+      "customer_address_line2": "Unit 4B",
+      "customer_city_state_zip": "Austin, TX 78745",
+      "policy_number": "PSH-AUT-0041938",
+      "account_number": "ACCT-77213",
+      "named_insured": "Rebecca Alston",
+      "policy_type": "Auto",
+      "statement_date": "2024-03-01",
+      "statement_period": "02/01/2024 - 02/29/2024",
+      "autopay_status": "ENROLLED",
+      "previous_balance": 214.50,
+      "total_payments": 214.50,
+      "current_balance_due": 0.00,
+      "transactions": [
+        {"date": "2024-02-01", "description": "Monthly Premium - Auto Policy", "type": "PREMIUM", "amount": 214.50},
+        {"date": "2024-02-03", "description": "Payment Received - AutoPay", "type": "PAYMENT", "amount": -214.50}
+      ]
+    },
+    {
+      "customer_name": "Marcus Whitfield",
+      "customer_address_line1": "88 Copperfield Court",
+      "customer_address_line2": "",
+      "customer_city_state_zip": "Denver, CO 80203",
+      "policy_number": "PSH-HOM-0028871",
+      "account_number": "ACCT-51894",
+      "named_insured": "Marcus Whitfield and Elena Whitfield",
+      "policy_type": "Homeowners",
+      "statement_date": "2024-03-01",
+      "statement_period": "02/01/2024 - 02/29/2024",
+      "autopay_status": "NOT_ENROLLED",
+      "previous_balance": 0.00,
+      "total_payments": 0.00,
+      "current_balance_due": 612.75,
+      "transactions": [
+        {"date": "2024-02-15", "description": "Semi-Annual Premium - Homeowners Policy", "type": "PREMIUM", "amount": 612.75}
+      ]
+    },
+    {
+      "customer_name": "Priya Chandrasekaran",
+      "customer_address_line1": "2210 Fallbrook Avenue",
+      "customer_address_line2": "",
+      "customer_city_state_zip": "San Jose, CA 95128",
+      "policy_number": "PSH-UMB-0009214",
+      "account_number": "ACCT-63302",
+      "named_insured": "Priya Chandrasekaran",
+      "policy_type": "Umbrella",
+      "statement_date": "2024-03-01",
+      "statement_period": "02/01/2024 - 02/29/2024",
+      "autopay_status": "ENROLLED",
+      "previous_balance": 150.00,
+      "total_payments": 175.00,
+      "current_balance_due": -25.00,
+      "transactions": [
+        {"date": "2024-02-01", "description": "Monthly Premium - Umbrella Policy", "type": "PREMIUM", "amount": 150.00},
+        {"date": "2024-02-04", "description": "Payment Received - AutoPay", "type": "PAYMENT", "amount": -150.00},
+        {"date": "2024-02-18", "description": "Policy Endorsement Refund", "type": "REFUND", "amount": -25.00}
+      ]
+    },
+    {
+      "customer_name": "Daniel Okafor",
+      "customer_address_line1": "77 Redwood Terrace",
+      "customer_address_line2": "",
+      "customer_city_state_zip": "Portland, OR 97205",
+      "policy_number": "PSH-REN-0015502",
+      "account_number": "ACCT-40217",
+      "named_insured": "",
+      "policy_type": "Renters",
+      "statement_date": "2024-03-01",
+      "statement_period": "02/01/2024 - 02/29/2024",
+      "autopay_status": "NOT_ENROLLED",
+      "previous_balance": 38.00,
+      "total_payments": 0.00,
+      "current_balance_due": 38.00,
+      "transactions": [
+        {"date": "2024-02-01", "description": "Monthly Premium - Renters Policy", "type": "PREMIUM", "amount": 38.00}
+      ]
+    },
+    {
+      "customer_name": "Grace Lindqvist",
+      "customer_address_line1": "19 Birchwood Drive",
+      "customer_address_line2": "",
+      "customer_city_state_zip": "Minneapolis, MN 55405",
+      "policy_number": "PSH-AUT-0052209",
+      "account_number": "ACCT-88631",
+      "named_insured": "Grace Lindqvist",
+      "policy_type": "Auto",
+      "statement_date": "2024-03-01",
+      "statement_period": "02/01/2024 - 02/29/2024",
+      "autopay_status": "ENROLLED",
+      "previous_balance": 189.25,
+      "total_payments": 189.25,
+      "current_balance_due": 0.00,
+      "transactions": []
+    },
+    {
+      "customer_name": "Tomas Reyes",
+      "customer_address_line1": "5061 Palmetto Way",
+      "customer_address_line2": "Apt 2",
+      "customer_city_state_zip": "Tampa, FL 33602",
+      "policy_number": "PSH-FLD-0007765",
+      "account_number": "ACCT-29904",
+      "named_insured": "Tomas Reyes",
+      "policy_type": "Flood",
+      "statement_date": "2024-03-01",
+      "statement_period": "02/01/2024 - 02/29/2024",
+      "autopay_status": "NOT_ENROLLED",
+      "previous_balance": 460.00,
+      "total_payments": 200.00,
+      "current_balance_due": 260.00,
+      "transactions": [
+        {"date": "2024-02-05", "description": "Annual Premium Installment - Flood Policy", "type": "PREMIUM", "amount": 460.00},
+        {"date": "2024-02-20", "description": "Partial Payment Received - Check", "type": "PAYMENT", "amount": -200.00}
+      ]
+    },
+    {
+      "customer_name": "Hannah Kowalski",
+      "customer_address_line1": "334 Elmsworth Blvd",
+      "customer_address_line2": "",
+      "customer_city_state_zip": "Chicago, IL 60614",
+      "policy_number": "PSH-HOM-0033187",
+      "account_number": "ACCT-70125",
+      "named_insured": "Hannah Kowalski",
+      "policy_type": "Homeowners",
+      "statement_date": "2024-03-01",
+      "statement_period": "02/01/2024 - 02/29/2024",
+      "autopay_status": "ENROLLED",
+      "previous_balance": 0.00,
+      "total_payments": 0.00,
+      "current_balance_due": 0.00,
+      "transactions": []
+    },
+    {
+      "customer_name": "Victor Nakamura",
+      "customer_address_line1": "9012 Silverleaf Path",
+      "customer_address_line2": "",
+      "customer_city_state_zip": "Seattle, WA 98109",
+      "policy_number": "PSH-AUT-0061390",
+      "account_number": "ACCT-15487",
+      "named_insured": "Victor Nakamura",
+      "policy_type": "Auto",
+      "statement_date": "2024-03-01",
+      "statement_period": "02/01/2024 - 02/29/2024",
+      "autopay_status": "NOT_ENROLLED",
+      "previous_balance": 96.40,
+      "total_payments": 0.00,
+      "current_balance_due": 121.40,
+      "transactions": [
+        {"date": "2024-02-01", "description": "Monthly Premium - Auto Policy", "type": "PREMIUM", "amount": 96.40},
+        {"date": "2024-02-22", "description": "Late Fee Assessed", "type": "FEE", "amount": 25.00}
+      ]
+    },
+    {
+      "customer_name": "Lillian Marsh",
+      "customer_address_line1": "441 Cobblestone Row",
+      "customer_address_line2": "",
+      "customer_city_state_zip": "Charlotte, NC 28202",
+      "policy_number": "PSH-UMB-0018640",
+      "account_number": "ACCT-33756",
+      "named_insured": "Lillian Marsh",
+      "policy_type": "Umbrella",
+      "statement_date": "2024-03-01",
+      "statement_period": "02/01/2024 - 02/29/2024",
+      "autopay_status": "ENROLLED",
+      "previous_balance": 75.00,
+      "total_payments": 75.00,
+      "current_balance_due": 0.00,
+      "transactions": [
+        {"date": "2024-02-01", "description": "Monthly Premium - Umbrella Policy", "type": "PREMIUM", "amount": 75.00},
+        {"date": "2024-02-02", "description": "Payment Received - AutoPay", "type": "PAYMENT", "amount": -75.00}
+      ]
+    },
+    {
+      "customer_name": "Samuel Adeyemi",
+      "customer_address_line1": "1200 Ridgeview Circle",
+      "customer_address_line2": "",
+      "customer_city_state_zip": "Columbus, OH 43215",
+      "policy_number": "PSH-REN-0022018",
+      "account_number": "ACCT-58204",
+      "named_insured": "Samuel Adeyemi",
+      "policy_type": "Renters",
+      "statement_date": "2024-03-01",
+      "statement_period": "02/01/2024 - 02/29/2024",
+      "autopay_status": "NOT_ENROLLED",
+      "previous_balance": 22.00,
+      "total_payments": 44.00,
+      "current_balance_due": -22.00,
+      "transactions": [
+        {"date": "2024-02-01", "description": "Monthly Premium - Renters Policy", "type": "PREMIUM", "amount": 22.00},
+        {"date": "2024-02-10", "description": "Payment Received - Online", "type": "PAYMENT", "amount": -44.00}
+      ]
+    }
+  ]
+}

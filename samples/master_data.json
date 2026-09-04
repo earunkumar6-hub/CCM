@@ -1,0 +1,64 @@
+{
+  "records": [
+    {
+      "customer_name": "Rebecca Alston",
+      "customer_address_line1": "142 Windmere Lane",
+      "customer_address_line2": "Unit 4B",
+      "customer_city_state_zip": "Austin, TX 78745",
+      "policy_number": "PSH-AUT-0041938",
+      "account_number": "ACCT-77213",
+      "named_insured": "Rebecca Alston",
+      "policy_type": "Auto",
+      "statement_date": "2024-03-01",
+      "statement_period": "02/01/2024 - 02/29/2024",
+      "autopay_status": "ENROLLED",
+      "previous_balance": 214.50,
+      "total_payments": 214.50,
+      "current_balance_due": 0.00,
+      "transactions": [
+        {"date": "2024-02-01", "description": "Monthly Premium - Auto Policy", "type": "PREMIUM", "amount": 214.50},
+        {"date": "2024-02-03", "description": "Payment Received - AutoPay", "type": "PAYMENT", "amount": -214.50}
+      ]
+    },
+    {
+      "customer_name": "Marcus Whitfield",
+      "customer_address_line1": "88 Copperfield Court",
+      "customer_address_line2": "",
+      "customer_city_state_zip": "Denver, CO 80203",
+      "policy_number": "PSH-HOM-0028871",
+      "account_number": "ACCT-51894",
+      "named_insured": "Marcus Whitfield and Elena Whitfield",
+      "policy_type": "Homeowners",
+      "statement_date": "2024-03-01",
+      "statement_period": "02/01/2024 - 02/29/2024",
+      "autopay_status": "NOT_ENROLLED",
+      "previous_balance": 0.00,
+      "total_payments": 0.00,
+      "current_balance_due": 612.75,
+      "transactions": [
+        {"date": "2024-02-15", "description": "Semi-Annual Premium - Homeowners Policy", "type": "PREMIUM", "amount": 612.75}
+      ]
+    },
+    {
+      "customer_name": "Priya Chandrasekaran",
+      "customer_address_line1": "2210 Fallbrook Avenue",
+      "customer_address_line2": "",
+      "customer_city_state_zip": "San Jose, CA 95128",
+      "policy_number": "PSH-UMB-0009214",
+      "account_number": "ACCT-63302",
+      "named_insured": "Priya Chandrasekaran",
+      "policy_type": "Umbrella",
+      "statement_date": "2024-03-01",
+      "statement_period": "02/01/2024 - 02/29/2024",
+      "autopay_status": "ENROLLED",
+      "previous_balance": 150.00,
+      "total_payments": 175.00,
+      "current_balance_due": -25.00,
+      "transactions": [
+        {"date": "2024-02-01", "description": "Monthly Premium - Umbrella Policy", "type": "PREMIUM", "amount": 150.00},
+        {"date": "2024-02-04", "description": "Payment Received - AutoPay", "type": "PAYMENT", "amount": -150.00},
+        {"date": "2024-02-18", "description": "Policy Endorsement Refund", "type": "REFUND", "amount": -25.00}
+      ]
+    }
+  ]
+}

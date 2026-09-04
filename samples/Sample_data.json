@@ -1,0 +1,832 @@
+{
+  "records": [
+    {
+      "customer_name": "Rebecca Alston",
+      "customer_address_line1": "142 Windmere Lane",
+      "customer_address_line2": "Unit 4B",
+      "customer_city_state_zip": "Austin, TX 78745",
+      "policy_number": "PSH-AUT-0041938",
+      "account_number": "ACCT-77213",
+      "named_insured": "Rebecca Alston",
+      "policy_type": "Auto",
+      "statement_date": "2024-03-01",
+      "statement_period": "02/01/2024 - 02/29/2024",
+      "autopay_status": "ENROLLED",
+      "previous_balance": 0.0,
+      "total_payments": 2574.0,
+      "current_balance_due": 0.0,
+      "transactions": [
+        {
+          "date": "2023-03-01",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 214.5
+        },
+        {
+          "date": "2023-03-03",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -214.5
+        },
+        {
+          "date": "2023-03-31",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 214.5
+        },
+        {
+          "date": "2023-04-02",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -214.5
+        },
+        {
+          "date": "2023-04-30",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 214.5
+        },
+        {
+          "date": "2023-05-02",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -214.5
+        },
+        {
+          "date": "2023-05-30",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 214.5
+        },
+        {
+          "date": "2023-06-01",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -214.5
+        },
+        {
+          "date": "2023-06-29",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 214.5
+        },
+        {
+          "date": "2023-07-01",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -214.5
+        },
+        {
+          "date": "2023-07-29",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 214.5
+        },
+        {
+          "date": "2023-07-31",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -214.5
+        },
+        {
+          "date": "2023-08-28",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 214.5
+        },
+        {
+          "date": "2023-08-30",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -214.5
+        },
+        {
+          "date": "2023-09-27",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 214.5
+        },
+        {
+          "date": "2023-09-29",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -214.5
+        },
+        {
+          "date": "2023-10-27",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 214.5
+        },
+        {
+          "date": "2023-10-29",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -214.5
+        },
+        {
+          "date": "2023-11-26",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 214.5
+        },
+        {
+          "date": "2023-11-28",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -214.5
+        },
+        {
+          "date": "2023-12-26",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 214.5
+        },
+        {
+          "date": "2023-12-28",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -214.5
+        },
+        {
+          "date": "2024-01-25",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 214.5
+        },
+        {
+          "date": "2024-01-27",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -214.5
+        }
+      ]
+    },
+    {
+      "customer_name": "Marcus Whitfield",
+      "customer_address_line1": "88 Copperfield Court",
+      "customer_address_line2": "",
+      "customer_city_state_zip": "Denver, CO 80203",
+      "policy_number": "PSH-HOM-0028871",
+      "account_number": "ACCT-51894",
+      "named_insured": "Marcus Whitfield and Elena Whitfield",
+      "policy_type": "Homeowners",
+      "statement_date": "2024-03-01",
+      "statement_period": "02/01/2024 - 02/29/2024",
+      "autopay_status": "NOT_ENROLLED",
+      "previous_balance": 0.0,
+      "total_payments": 1225.56,
+      "current_balance_due": 90.0,
+      "transactions": [
+        {
+          "date": "2023-03-01",
+          "description": "Monthly Premium - Homeowners Policy",
+          "type": "PREMIUM",
+          "amount": 102.13
+        },
+        {
+          "date": "2023-03-26",
+          "description": "Late Fee Assessed",
+          "type": "FEE",
+          "amount": 15.0
+        },
+        {
+          "date": "2023-03-31",
+          "description": "Monthly Premium - Homeowners Policy",
+          "type": "PREMIUM",
+          "amount": 102.13
+        },
+        {
+          "date": "2023-04-18",
+          "description": "Payment Received - Check",
+          "type": "PAYMENT",
+          "amount": -204.26
+        },
+        {
+          "date": "2023-04-30",
+          "description": "Monthly Premium - Homeowners Policy",
+          "type": "PREMIUM",
+          "amount": 102.13
+        },
+        {
+          "date": "2023-05-25",
+          "description": "Late Fee Assessed",
+          "type": "FEE",
+          "amount": 15.0
+        },
+        {
+          "date": "2023-05-30",
+          "description": "Monthly Premium - Homeowners Policy",
+          "type": "PREMIUM",
+          "amount": 102.13
+        },
+        {
+          "date": "2023-06-17",
+          "description": "Payment Received - Check",
+          "type": "PAYMENT",
+          "amount": -204.26
+        },
+        {
+          "date": "2023-06-29",
+          "description": "Monthly Premium - Homeowners Policy",
+          "type": "PREMIUM",
+          "amount": 102.13
+        },
+        {
+          "date": "2023-07-24",
+          "description": "Late Fee Assessed",
+          "type": "FEE",
+          "amount": 15.0
+        },
+        {
+          "date": "2023-07-29",
+          "description": "Monthly Premium - Homeowners Policy",
+          "type": "PREMIUM",
+          "amount": 102.13
+        },
+        {
+          "date": "2023-08-16",
+          "description": "Payment Received - Check",
+          "type": "PAYMENT",
+          "amount": -204.26
+        },
+        {
+          "date": "2023-08-28",
+          "description": "Monthly Premium - Homeowners Policy",
+          "type": "PREMIUM",
+          "amount": 102.13
+        },
+        {
+          "date": "2023-09-22",
+          "description": "Late Fee Assessed",
+          "type": "FEE",
+          "amount": 15.0
+        },
+        {
+          "date": "2023-09-27",
+          "description": "Monthly Premium - Homeowners Policy",
+          "type": "PREMIUM",
+          "amount": 102.13
+        },
+        {
+          "date": "2023-10-15",
+          "description": "Payment Received - Check",
+          "type": "PAYMENT",
+          "amount": -204.26
+        },
+        {
+          "date": "2023-10-27",
+          "description": "Monthly Premium - Homeowners Policy",
+          "type": "PREMIUM",
+          "amount": 102.13
+        },
+        {
+          "date": "2023-11-21",
+          "description": "Late Fee Assessed",
+          "type": "FEE",
+          "amount": 15.0
+        },
+        {
+          "date": "2023-11-26",
+          "description": "Monthly Premium - Homeowners Policy",
+          "type": "PREMIUM",
+          "amount": 102.13
+        },
+        {
+          "date": "2023-12-14",
+          "description": "Payment Received - Check",
+          "type": "PAYMENT",
+          "amount": -204.26
+        },
+        {
+          "date": "2023-12-26",
+          "description": "Monthly Premium - Homeowners Policy",
+          "type": "PREMIUM",
+          "amount": 102.13
+        },
+        {
+          "date": "2024-01-20",
+          "description": "Late Fee Assessed",
+          "type": "FEE",
+          "amount": 15.0
+        },
+        {
+          "date": "2024-01-25",
+          "description": "Monthly Premium - Homeowners Policy",
+          "type": "PREMIUM",
+          "amount": 102.13
+        },
+        {
+          "date": "2024-02-12",
+          "description": "Payment Received - Check",
+          "type": "PAYMENT",
+          "amount": -204.26
+        }
+      ]
+    },
+    {
+      "customer_name": "Priya Chandrasekaran",
+      "customer_address_line1": "2210 Fallbrook Avenue",
+      "customer_address_line2": "",
+      "customer_city_state_zip": "San Jose, CA 95128",
+      "policy_number": "PSH-UMB-0009214",
+      "account_number": "ACCT-63302",
+      "named_insured": "Priya Chandrasekaran",
+      "policy_type": "Umbrella",
+      "statement_date": "2024-03-01",
+      "statement_period": "02/01/2024 - 02/29/2024",
+      "autopay_status": "ENROLLED",
+      "previous_balance": 0.0,
+      "total_payments": 1800.0,
+      "current_balance_due": -37.5,
+      "transactions": [
+        {
+          "date": "2023-03-01",
+          "description": "Monthly Premium - Umbrella Policy",
+          "type": "PREMIUM",
+          "amount": 150.0
+        },
+        {
+          "date": "2023-03-04",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -150.0
+        },
+        {
+          "date": "2023-03-31",
+          "description": "Monthly Premium - Umbrella Policy",
+          "type": "PREMIUM",
+          "amount": 150.0
+        },
+        {
+          "date": "2023-04-03",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -150.0
+        },
+        {
+          "date": "2023-04-30",
+          "description": "Monthly Premium - Umbrella Policy",
+          "type": "PREMIUM",
+          "amount": 150.0
+        },
+        {
+          "date": "2023-05-03",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -150.0
+        },
+        {
+          "date": "2023-05-17",
+          "description": "Policy Endorsement Refund",
+          "type": "REFUND",
+          "amount": -25.0
+        },
+        {
+          "date": "2023-05-30",
+          "description": "Monthly Premium - Umbrella Policy",
+          "type": "PREMIUM",
+          "amount": 150.0
+        },
+        {
+          "date": "2023-06-02",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -150.0
+        },
+        {
+          "date": "2023-06-29",
+          "description": "Monthly Premium - Umbrella Policy",
+          "type": "PREMIUM",
+          "amount": 150.0
+        },
+        {
+          "date": "2023-07-02",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -150.0
+        },
+        {
+          "date": "2023-07-09",
+          "description": "Umbrella Coverage Adjustment Credit",
+          "type": "REFUND",
+          "amount": -12.5
+        },
+        {
+          "date": "2023-07-29",
+          "description": "Monthly Premium - Umbrella Policy",
+          "type": "PREMIUM",
+          "amount": 150.0
+        },
+        {
+          "date": "2023-08-01",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -150.0
+        },
+        {
+          "date": "2023-08-28",
+          "description": "Monthly Premium - Umbrella Policy",
+          "type": "PREMIUM",
+          "amount": 150.0
+        },
+        {
+          "date": "2023-08-31",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -150.0
+        },
+        {
+          "date": "2023-09-27",
+          "description": "Monthly Premium - Umbrella Policy",
+          "type": "PREMIUM",
+          "amount": 150.0
+        },
+        {
+          "date": "2023-09-30",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -150.0
+        },
+        {
+          "date": "2023-10-27",
+          "description": "Monthly Premium - Umbrella Policy",
+          "type": "PREMIUM",
+          "amount": 150.0
+        },
+        {
+          "date": "2023-10-30",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -150.0
+        },
+        {
+          "date": "2023-11-26",
+          "description": "Monthly Premium - Umbrella Policy",
+          "type": "PREMIUM",
+          "amount": 150.0
+        },
+        {
+          "date": "2023-11-29",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -150.0
+        },
+        {
+          "date": "2023-12-26",
+          "description": "Monthly Premium - Umbrella Policy",
+          "type": "PREMIUM",
+          "amount": 150.0
+        },
+        {
+          "date": "2023-12-29",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -150.0
+        },
+        {
+          "date": "2024-01-25",
+          "description": "Monthly Premium - Umbrella Policy",
+          "type": "PREMIUM",
+          "amount": 150.0
+        },
+        {
+          "date": "2024-01-28",
+          "description": "Payment Received - AutoPay",
+          "type": "PAYMENT",
+          "amount": -150.0
+        }
+      ]
+    },
+    {
+      "customer_name": "Daniel Okafor",
+      "customer_address_line1": "77 Redwood Terrace",
+      "customer_address_line2": "",
+      "customer_city_state_zip": "Portland, OR 97205",
+      "policy_number": "PSH-REN-0015502",
+      "account_number": "ACCT-40217",
+      "named_insured": "",
+      "policy_type": "Renters",
+      "statement_date": "2024-03-01",
+      "statement_period": "02/01/2024 - 02/29/2024",
+      "autopay_status": "NOT_ENROLLED",
+      "previous_balance": 0.0,
+      "total_payments": 38.0,
+      "current_balance_due": 458.0,
+      "transactions": [
+        {
+          "date": "2023-03-01",
+          "description": "Monthly Premium - Renters Policy",
+          "type": "PREMIUM",
+          "amount": 38.0
+        },
+        {
+          "date": "2023-03-21",
+          "description": "Partial Payment Received - Online",
+          "type": "PAYMENT",
+          "amount": -19.0
+        },
+        {
+          "date": "2023-03-31",
+          "description": "Monthly Premium - Renters Policy",
+          "type": "PREMIUM",
+          "amount": 38.0
+        },
+        {
+          "date": "2023-04-28",
+          "description": "Late Fee Assessed",
+          "type": "FEE",
+          "amount": 10.0
+        },
+        {
+          "date": "2023-04-30",
+          "description": "Monthly Premium - Renters Policy",
+          "type": "PREMIUM",
+          "amount": 38.0
+        },
+        {
+          "date": "2023-05-28",
+          "description": "Late Fee Assessed",
+          "type": "FEE",
+          "amount": 10.0
+        },
+        {
+          "date": "2023-05-30",
+          "description": "Monthly Premium - Renters Policy",
+          "type": "PREMIUM",
+          "amount": 38.0
+        },
+        {
+          "date": "2023-06-19",
+          "description": "Partial Payment Received - Online",
+          "type": "PAYMENT",
+          "amount": -19.0
+        },
+        {
+          "date": "2023-06-29",
+          "description": "Monthly Premium - Renters Policy",
+          "type": "PREMIUM",
+          "amount": 38.0
+        },
+        {
+          "date": "2023-07-27",
+          "description": "Late Fee Assessed",
+          "type": "FEE",
+          "amount": 10.0
+        },
+        {
+          "date": "2023-07-29",
+          "description": "Monthly Premium - Renters Policy",
+          "type": "PREMIUM",
+          "amount": 38.0
+        },
+        {
+          "date": "2023-08-26",
+          "description": "Late Fee Assessed",
+          "type": "FEE",
+          "amount": 10.0
+        },
+        {
+          "date": "2023-08-28",
+          "description": "Monthly Premium - Renters Policy",
+          "type": "PREMIUM",
+          "amount": 38.0
+        },
+        {
+          "date": "2023-09-27",
+          "description": "Monthly Premium - Renters Policy",
+          "type": "PREMIUM",
+          "amount": 38.0
+        },
+        {
+          "date": "2023-10-27",
+          "description": "Monthly Premium - Renters Policy",
+          "type": "PREMIUM",
+          "amount": 38.0
+        },
+        {
+          "date": "2023-11-26",
+          "description": "Monthly Premium - Renters Policy",
+          "type": "PREMIUM",
+          "amount": 38.0
+        },
+        {
+          "date": "2023-12-26",
+          "description": "Monthly Premium - Renters Policy",
+          "type": "PREMIUM",
+          "amount": 38.0
+        },
+        {
+          "date": "2024-01-25",
+          "description": "Monthly Premium - Renters Policy",
+          "type": "PREMIUM",
+          "amount": 38.0
+        }
+      ]
+    },
+    {
+      "customer_name": "Victor Nakamura",
+      "customer_address_line1": "9012 Silverleaf Path",
+      "customer_address_line2": "",
+      "customer_city_state_zip": "Seattle, WA 98109",
+      "policy_number": "PSH-AUT-0061390",
+      "account_number": "ACCT-15487",
+      "named_insured": "Victor Nakamura",
+      "policy_type": "Auto",
+      "statement_date": "2024-03-01",
+      "statement_period": "02/01/2024 - 02/29/2024",
+      "autopay_status": "NOT_ENROLLED",
+      "previous_balance": 0.0,
+      "total_payments": 1156.8,
+      "current_balance_due": 162.0,
+      "transactions": [
+        {
+          "date": "2023-03-01",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 96.4
+        },
+        {
+          "date": "2023-03-22",
+          "description": "Payment Received - Online",
+          "type": "PAYMENT",
+          "amount": -96.4
+        },
+        {
+          "date": "2023-03-23",
+          "description": "Late Fee Assessed",
+          "type": "FEE",
+          "amount": 25.0
+        },
+        {
+          "date": "2023-03-31",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 96.4
+        },
+        {
+          "date": "2023-04-21",
+          "description": "Payment Received - Online",
+          "type": "PAYMENT",
+          "amount": -96.4
+        },
+        {
+          "date": "2023-04-30",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 96.4
+        },
+        {
+          "date": "2023-05-21",
+          "description": "Payment Received - Online",
+          "type": "PAYMENT",
+          "amount": -96.4
+        },
+        {
+          "date": "2023-05-22",
+          "description": "Late Fee Assessed",
+          "type": "FEE",
+          "amount": 25.0
+        },
+        {
+          "date": "2023-05-30",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 96.4
+        },
+        {
+          "date": "2023-06-20",
+          "description": "Payment Received - Online",
+          "type": "PAYMENT",
+          "amount": -96.4
+        },
+        {
+          "date": "2023-06-29",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 96.4
+        },
+        {
+          "date": "2023-07-20",
+          "description": "Payment Received - Online",
+          "type": "PAYMENT",
+          "amount": -96.4
+        },
+        {
+          "date": "2023-07-21",
+          "description": "Late Fee Assessed",
+          "type": "FEE",
+          "amount": 25.0
+        },
+        {
+          "date": "2023-07-29",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 96.4
+        },
+        {
+          "date": "2023-08-04",
+          "description": "Roadside Assistance Add-On",
+          "type": "PREMIUM",
+          "amount": 12.0
+        },
+        {
+          "date": "2023-08-19",
+          "description": "Payment Received - Online",
+          "type": "PAYMENT",
+          "amount": -96.4
+        },
+        {
+          "date": "2023-08-28",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 96.4
+        },
+        {
+          "date": "2023-09-18",
+          "description": "Payment Received - Online",
+          "type": "PAYMENT",
+          "amount": -96.4
+        },
+        {
+          "date": "2023-09-19",
+          "description": "Late Fee Assessed",
+          "type": "FEE",
+          "amount": 25.0
+        },
+        {
+          "date": "2023-09-27",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 96.4
+        },
+        {
+          "date": "2023-10-18",
+          "description": "Payment Received - Online",
+          "type": "PAYMENT",
+          "amount": -96.4
+        },
+        {
+          "date": "2023-10-27",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 96.4
+        },
+        {
+          "date": "2023-11-17",
+          "description": "Payment Received - Online",
+          "type": "PAYMENT",
+          "amount": -96.4
+        },
+        {
+          "date": "2023-11-18",
+          "description": "Late Fee Assessed",
+          "type": "FEE",
+          "amount": 25.0
+        },
+        {
+          "date": "2023-11-26",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 96.4
+        },
+        {
+          "date": "2023-12-17",
+          "description": "Payment Received - Online",
+          "type": "PAYMENT",
+          "amount": -96.4
+        },
+        {
+          "date": "2023-12-26",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 96.4
+        },
+        {
+          "date": "2024-01-16",
+          "description": "Payment Received - Online",
+          "type": "PAYMENT",
+          "amount": -96.4
+        },
+        {
+          "date": "2024-01-17",
+          "description": "Late Fee Assessed",
+          "type": "FEE",
+          "amount": 25.0
+        },
+        {
+          "date": "2024-01-25",
+          "description": "Monthly Premium - Auto Policy",
+          "type": "PREMIUM",
+          "amount": 96.4
+        },
+        {
+          "date": "2024-02-15",
+          "description": "Payment Received - Online",
+          "type": "PAYMENT",
+          "amount": -96.4
+        }
+      ]
+    }
+  ]
+}

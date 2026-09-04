@@ -1,0 +1,105 @@
+[
+  {
+    "templateId": "<PASTE_TEMPLATE_ID_HERE>",
+    "ruleName": "Calculate net new activity this period",
+    "ruleType": "calculation",
+    "condition": { "operator": "AND", "clauses": [] },
+    "action": {
+      "actionType": "calculate",
+      "targetField": "net_new_activity",
+      "calculationFormula": "${current_balance_due} - ${previous_balance} + ${total_payments}"
+    },
+    "priority": 1,
+    "isActive": true
+  },
+  {
+    "templateId": "<PASTE_TEMPLATE_ID_HERE>",
+    "ruleName": "Balance status message - past due",
+    "ruleType": "conditional_text",
+    "condition": {
+      "operator": "AND",
+      "clauses": [
+        { "field": "current_balance_due", "operator": "greater_than", "value": 0, "dataType": "decimal" }
+      ]
+    },
+    "action": {
+      "actionType": "set_text",
+      "targetField": "BALANCE_STATUS",
+      "actionValue": "Your account has an outstanding balance. Please remit payment by the due date to avoid additional fees or service interruption."
+    },
+    "priority": 2,
+    "isActive": true
+  },
+  {
+    "templateId": "<PASTE_TEMPLATE_ID_HERE>",
+    "ruleName": "Balance status message - current",
+    "ruleType": "conditional_text",
+    "condition": {
+      "operator": "AND",
+      "clauses": [
+        { "field": "current_balance_due", "operator": "equals", "value": 0, "dataType": "decimal" }
+      ]
+    },
+    "action": {
+      "actionType": "set_text",
+      "targetField": "BALANCE_STATUS",
+      "actionValue": "Your account is current. No payment is due at this time."
+    },
+    "priority": 3,
+    "isActive": true
+  },
+  {
+    "templateId": "<PASTE_TEMPLATE_ID_HERE>",
+    "ruleName": "Balance status message - credit",
+    "ruleType": "conditional_text",
+    "condition": {
+      "operator": "AND",
+      "clauses": [
+        { "field": "current_balance_due", "operator": "less_than", "value": 0, "dataType": "decimal" }
+      ]
+    },
+    "action": {
+      "actionType": "set_text",
+      "targetField": "BALANCE_STATUS",
+      "actionValue": "Your account shows a credit balance. This amount will be applied to your next statement."
+    },
+    "priority": 4,
+    "isActive": true
+  },
+  {
+    "templateId": "<PASTE_TEMPLATE_ID_HERE>",
+    "ruleName": "AutoPay status message - enrolled",
+    "ruleType": "conditional_text",
+    "condition": {
+      "operator": "AND",
+      "clauses": [
+        { "field": "autopay_status", "operator": "equals", "value": "ENROLLED", "dataType": "string" }
+      ]
+    },
+    "action": {
+      "actionType": "set_text",
+      "targetField": "AUTOPAY_STATUS",
+      "actionValue": "You are enrolled in AutoPay. Your payment will be automatically deducted on or after the due date shown above. No further action is required."
+    },
+    "priority": 5,
+    "isActive": true
+  },
+  {
+    "templateId": "<PASTE_TEMPLATE_ID_HERE>",
+    "ruleName": "AutoPay status message - not enrolled",
+    "ruleType": "conditional_text",
+    "condition": {
+      "operator": "AND",
+      "clauses": [
+        { "field": "autopay_status", "operator": "equals", "value": "NOT_ENROLLED", "dataType": "string" }
+      ]
+    },
+    "action": {
+      "actionType": "set_text",
+      "targetField": "AUTOPAY_STATUS",
+      "actionValue": "You are not currently enrolled in AutoPay. Enroll at pinnacleshield.example.com to avoid missed payments."
+    },
+    "priority": 6,
+    "isActive": true
+  }
+]

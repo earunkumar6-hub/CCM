@@ -1,0 +1,1205 @@
+{
+  "project": {
+    "name": "AI CCM Composition Prototype",
+    "version": "1.0",
+    "description": "AI-native Customer Communication Management composition tool for Banking, Insurance, Healthcare, Utilities, Telecom",
+    "industries": ["Banking", "Insurance", "Healthcare", "Telecom", "Utilities"],
+    "documentsGenerated": ["Policy documents", "Account statements", "Renewal notices", "Invoices", "Regulatory letters", "Marketing communications"]
+  },
+  "techStack": {
+    "backend": {
+      "framework": "FastAPI",
+      "pythonVersion": "3.10+",
+      "server": "Uvicorn",
+      "database": "PostgreSQL + SQLAlchemy ORM",
+      "asyncTasks": "Celery + Redis",
+      "validation": "Pydantic v2",
+      "aiIntegration": "OpenAI GPT-4.0",
+      "fileStorage": "S3-compatible or local",
+      "logging": "Python logging + structured JSON logs"
+    },
+    "frontend": {
+      "framework": "React + TypeScript",
+      "stateManagement": "React Context API or Zustand",
+      "httpClient": "Axios with interceptors",
+      "formHandling": "React Hook Form",
+      "fileUpload": "react-dropzone",
+      "pdfPreview": "react-pdf or pdfjs-dist",
+      "ui": "Material-UI or TailwindCSS"
+    },
+    "pdfProcessing": {
+      "extraction": "PyMuPDF (fitz)",
+      "generation": "ReportLab or PyMuPDF",
+      "dataProcessing": "pandas"
+    }
+  },
+  "workflow": {
+    "steps": [
+      {
+        "stepNumber": 1,
+        "name": "Master Data Upload",
+        "description": "Upload master data file and extract schema/data dictionary",
+        "inputs": {
+          "file": "CSV, JSON, XML, or delimited text",
+          "fileType": "enum",
+          "delimiter": "string (if delimited)",
+          "hasHeader": "boolean"
+        },
+        "processing": [
+          "Parse file based on type and delimiter",
+          "Infer data types for each column",
+          "Detect repeating row patterns (transaction groups)",
+          "Generate data dictionary with sample values",
+          "Calculate null/frequency statistics"
+        ],
+        "outputs": {
+          "datasetId": "UUID",
+          "fileName": "string",
+          "fileSize": "integer",
+          "rowCount": "integer",
+          "columnCount": "integer",
+          "schema": {
+            "fields": [
+              {
+                "fieldName": "string",
+                "dataType": "string | integer | decimal | date | boolean | array",
+                "sampleValue": "any",
+                "nullable": "boolean",
+                "frequency": "integer",
+                "inferredCategory": "identifier | amount | date | name | address | reference | custom"
+              }
+            ],
+            "repeatingRowPatterns": [
+              {
+                "patternId": "string",
+                "groupingField": "string",
+                "transactionFields": ["array of field names"],
+                "subtotalFields": ["array of field names"]
+              }
+            ]
+          }
+        },
+        "apiEndpoint": "POST /api/v1/master-data/upload",
+        "timeout": 60000
+      },
+      {
+        "stepNumber": 2,
+        "name": "Template PDF Upload",
+        "description": "Upload sample PDF and extract placeholders and layout",
+        "inputs": {
+          "file": "PDF file",
+          "datasetId": "UUID from Step 1",
+          "paperSize": "A4 | A3 | Letter | Custom",
+          "orientation": "portrait | landscape",
+          "fontSize": "8-14pt",
+          "fontFamily": "Arial | Times New Roman | Courier | Helvetica | Segoe UI"
+        },
+        "processing": [
+          "Extract text content from PDF using PyMuPDF",
+          "Identify placeholder patterns ({{FIELD}}, [FIELD], $FIELD)",
+          "Extract static sections (headers, footers, body text)",
+          "Detect repeating blocks and tables",
+          "Get bounding boxes and layout information",
+          "Calculate position coordinates for each element"
+        ],
+        "outputs": {
+          "templateId": "UUID",
+          "pdfMetadata": {
+            "pageCount": "integer",
+            "paperSize": "string",
+            "orientation": "string",
+            "fontSize": "integer",
+            "fontFamily": "string"
+          },
+          "extractedContent": {
+            "staticSections": [
+              {
+                "sectionType": "header | footer | body | signature",
+                "pageRange": [1, 1],
+                "text": "string",
+                "position": {"x": "float", "y": "float"}
+              }
+            ],
+            "placeholders": [
+              {
+                "placeholderId": "string",
+                "placeholderText": "string (e.g., {{CUSTOMER_NAME}}, [POLICY_NUMBER], $AMOUNT)",
+                "extractedFormat": "string",
+                "pageNumber": "integer",
+                "position": {"x": "float", "y": "float"},
+                "estimatedWidth": "float",
+                "confidenceScore": "float (0-1)"
+              }
+            ],
+            "repeatingBlockRegions": [
+              {
+                "blockId": "string",
+                "blockType": "transaction_table | line_items | repeating_section",
+                "pageRange": [1, 2],
+                "boundingBox": {"top": "float", "left": "float", "width": "float", "height": "float"},
+                "isSpreadAcrossPages": "boolean"
+              }
+            ]
+          }
+        },
+        "apiEndpoint": "POST /api/v1/template-pdf/upload",
+        "timeout": 45000
+      },
+      {
+        "stepNumber": 3,
+        "name": "AI Field Mapping",
+        "description": "Use GPT-4 to intelligently map PDF placeholders to data schema fields",
+        "inputs": {
+          "datasetId": "UUID",
+          "templateId": "UUID",
+          "pdfPlaceholders": "array of placeholder objects",
+          "schemaFields": "array of field definitions",
+          "documentType": "string (e.g., 'Monthly Account Statement')",
+          "industry": "string (e.g., 'Banking')",
+          "communicationPurpose": "string (optional)"
+        },
+        "gpt4Integration": {
+          "endpoint": "openai.ChatCompletion.create",
+          "model": "gpt-4o",
+          "temperature": 0.3,
+          "topP": 0.9,
+          "maxTokens": 2000,
+          "responseFormat": "json_object"
+        },
+        "outputs": {
+          "mappingResults": [
+            {
+              "placeholderId": "string",
+              "placeholderText": "string",
+              "suggestedDataField": "string",
+              "confidence": "float (0.0-1.0)",
+              "matchingReason": "string",
+              "alternativeMatches": [
+                {"fieldName": "string", "confidence": "float"}
+              ],
+              "requiresManualReview": "boolean",
+              "reviewReason": "string"
+            }
+          ],
+          "unmappedPlaceholders": [
+            {"placeholderId": "string", "placeholderText": "string", "suggestion": "string"}
+          ],
+          "unmappedDataFields": ["string"],
+          "overallConfidence": "float"
+        },
+        "apiEndpoint": "POST /api/v1/field-mapping/auto-match",
+        "timeout": 30000,
+        "confirmEndpoint": "POST /api/v1/field-mapping/confirm",
+        "userReviewRequired": true
+      },
+      {
+        "stepNumber": 4,
+        "name": "Business Rules Configuration",
+        "description": "Create conditional logic, calculations, and formatting rules",
+        "inputs": {
+          "templateId": "UUID",
+          "datasetId": "UUID",
+          "rules": [
+            {
+              "ruleId": "UUID",
+              "ruleName": "string",
+              "ruleType": "conditional_display | calculation | formatting | validation | conditional_text",
+              "condition": {
+                "operator": "AND | OR",
+                "clauses": [
+                  {
+                    "field": "string",
+                    "operator": "equals | not_equals | greater_than | less_than | contains | starts_with | in_list | is_empty",
+                    "value": "any",
+                    "dataType": "string"
+                  }
+                ]
+              },
+              "action": {
+                "actionType": "show_field | hide_field | apply_format | calculate | set_text | apply_style",
+                "targetField": "string",
+                "actionValue": "string | number | object",
+                "calculationFormula": "string (e.g., '${AMOUNT} * ${QUANTITY}')"
+              },
+              "priority": "integer",
+              "isActive": "boolean"
+            }
+          ]
+        },
+        "ruleExamples": {
+          "conditionalDisplay": {
+            "ruleName": "Show late payment fee only if balance overdue",
+            "condition": {
+              "operator": "AND",
+              "clauses": [
+                {"field": "account_status", "operator": "equals", "value": "OVERDUE"},
+                {"field": "days_overdue", "operator": "greater_than", "value": 0}
+              ]
+            },
+            "action": {"actionType": "show_field", "targetField": "late_payment_fee"},
+            "priority": 1
+          },
+          "calculation": {
+            "ruleName": "Calculate total interest",
+            "action": {
+              "actionType": "calculate",
+              "targetField": "total_interest",
+              "calculationFormula": "${principal_amount} * ${annual_rate} * ${months_outstanding} / 12"
+            },
+            "priority": 2
+          },
+          "subtotal": {
+            "ruleName": "Print subtotal after last transaction",
+            "action": {
+              "actionType": "apply_format",
+              "targetField": "transaction_subtotal",
+              "actionValue": {"printAfterLastRow": true, "highlightRow": true}
+            },
+            "priority": 3
+          }
+        },
+        "apiEndpoint": "POST /api/v1/business-rules/create",
+        "timeout": 15000
+      },
+      {
+        "stepNumber": 5,
+        "name": "Data Validation",
+        "description": "Validate sample data against schema and business rules",
+        "inputs": {
+          "datasetId": "UUID",
+          "templateId": "UUID",
+          "ruleSetId": "UUID",
+          "sampleDataRecords": "array of objects"
+        },
+        "validationLayers": [
+          "Schema compliance (data types, nullability)",
+          "Format validation (currency, dates, emails)",
+          "Business rule violations",
+          "Required field presence",
+          "Cross-field validations",
+          "Range checks"
+        ],
+        "outputs": {
+          "validationResult": "success | warnings | errors",
+          "recordsValidated": "integer",
+          "errors": [
+            {"recordIndex": "integer", "field": "string", "error": "string", "value": "any"}
+          ],
+          "warnings": [
+            {"recordIndex": "integer", "field": "string", "warning": "string"}
+          ],
+          "businessRuleViolations": [
+            {"recordIndex": "integer", "ruleId": "string", "ruleName": "string", "violationType": "string"}
+          ],
+          "readyForComposition": "boolean"
+        },
+        "apiEndpoint": "POST /api/v1/data-validation/validate-sample",
+        "timeout": 45000
+      },
+      {
+        "stepNumber": 6,
+        "name": "Composition Configuration",
+        "description": "Configure paper size, fonts, page breaks, and output settings",
+        "inputs": {
+          "templateId": "UUID",
+          "datasetId": "UUID",
+          "ruleSetId": "UUID",
+          "paperConfig": {
+            "paperSize": "A4 | A3 | Letter | Custom",
+            "orientation": "portrait | landscape",
+            "margins": {"top": "float", "bottom": "float", "left": "float", "right": "float"}
+          },
+          "fontConfig": {
+            "defaultFontFamily": "string",
+            "defaultFontSize": "integer",
+            "defaultFontColor": "string (hex)"
+          },
+          "compositionSettings": {
+            "pageBreakHandler": "orphan_widow_control | dynamic_reflow | hard_break",
+            "repeatingRowBehavior": "keep_together | allow_split | smart_split",
+            "headerRepeatPolicy": "first_page_only | all_pages",
+            "footerRepeatPolicy": "first_page_only | all_pages | last_page_only",
+            "numberPagesAs": "none | sequential | relative_to_section",
+            "balanceColumns": "boolean",
+            "generateTableOfContents": "boolean"
+          },
+          "outputFormats": ["pdf"],
+          "includeReportFile": "boolean"
+        },
+        "pageBreakAlgorithm": {
+          "description": "Handle orphan/widow control and repeating row reflow",
+          "steps": [
+            "Detect single orphan row at page end",
+            "Check if row can fit on previous page",
+            "If yes, reflow row to previous page",
+            "If no, push entire section to next page",
+            "For repeating rows: keep blocks together when possible",
+            "Allow split only when single row exceeds page height",
+            "Insert page break before block if needed"
+          ]
+        },
+        "outputs": {
+          "compositionConfigId": "UUID",
+          "configurationValid": "boolean",
+          "readyForGeneration": "boolean"
+        },
+        "apiEndpoint": "POST /api/v1/composition/configure",
+        "timeout": 10000
+      },
+      {
+        "stepNumber": 7,
+        "name": "Execute Composition",
+        "description": "Generate documents asynchronously with progress tracking",
+        "inputs": {
+          "compositionConfigId": "UUID",
+          "dataRecords": "array of objects",
+          "executeMode": "single_record | batch | dry_run"
+        },
+        "processing": [
+          "Enqueue async Celery job",
+          "For each data record:",
+          "  - Load PDF template",
+          "  - Apply field mappings",
+          "  - Execute business rules",
+          "  - Render to PDF with page break handling",
+          "  - Apply headers/footers consistently",
+          "  - Save to storage",
+          "  - Update progress counter",
+          "- Generate companion CSV report",
+          "- Update job status to completed"
+        ],
+        "outputs": {
+          "compositionJobId": "UUID",
+          "status": "queued | processing | completed | failed | partial_success",
+          "documentsGenerated": "integer",
+          "documentUrls": ["array of signed URLs"],
+          "reportFileUrl": "string (signed URL to CSV)",
+          "executionTimeMs": "integer",
+          "errors": [
+            {"recordIndex": "integer", "error": "string"}
+          ],
+          "warnings": [
+            {"recordIndex": "integer", "warning": "string"}
+          ]
+        },
+        "progressTracking": {
+          "method": "Frontend polls status endpoint every 2-3 seconds",
+          "statusEndpoint": "GET /api/v1/composition/job/{jobId}/status",
+          "realtimeOption": "WebSocket for real-time updates"
+        },
+        "apiEndpoint": "POST /api/v1/composition/execute",
+        "timeout": 300000
+      },
+      {
+        "stepNumber": 8,
+        "name": "QA & Validation",
+        "description": "Validate generated documents and approve for delivery",
+        "inputs": {
+          "compositionJobId": "UUID",
+          "checks": ["all | content_completeness | placeholder_substitution | page_layout | repeating_rows_logic | header_footer_consistency | dynamic_breaks | field_calculations"]
+        },
+        "qaChecks": [
+          "All placeholders substituted with data",
+          "No missing required fields",
+          "Page layout matches template",
+          "Repeating rows logic correct",
+          "Header/footer consistency across pages",
+          "Dynamic page breaks handled correctly",
+          "Field calculations accurate",
+          "Subtotals/totals present and correct"
+        ],
+        "outputs": {
+          "qaReport": {
+            "overallStatus": "pass | fail | review_required",
+            "checklist": [
+              {"checkName": "string", "status": "pass | fail | warning", "details": "string"}
+            ],
+            "samplePageScreenshots": ["array of URLs"]
+          }
+        },
+        "approvalWorkflow": {
+          "states": ["Approved", "Approved with Minor Issues", "Needs Rework", "Rejected"],
+          "actions": ["Add notes", "Request fixes", "Approve for delivery"]
+        },
+        "apiEndpoint": "POST /api/v1/qa/validate-output",
+        "timeout": 120000
+      }
+    ]
+  },
+  "gpt4Prompts": {
+    "fieldMappingSystemPrompt": {
+      "content": "You are an expert Customer Communications Management (CCM) template composer with 15+ years of experience in document composition across Banking, Insurance, Telecom, Healthcare, and Utilities industries. You excel at matching PDF placeholder fields to data schema fields, even when naming conventions differ significantly.\n\nYour expertise includes:\n1. Semantic similarity matching (e.g., 'Cust_ID' → 'customer_identifier')\n2. Abbreviation expansion (e.g., 'Amt' → 'amount', 'Ref' → 'reference')\n3. Format hint detection from PDF (currency symbols, date patterns, account number formats)\n4. Industry-specific field naming conventions\n5. Position-based context (header fields vs body fields vs footer fields)\n6. Data type compatibility checking\n7. Confidence scoring based on multiple factors\n\nAlways provide JSON responses with:\n- High-confidence matches with clear reasoning\n- Alternative suggestions ranked by confidence\n- Explicit flags for low-confidence matches requiring manual review\n- Clear explanations of matching logic\n\nPrioritize accuracy over completeness. If unsure about a match, flag it for manual review rather than guessing."
+    },
+    "fieldMappingUserPromptTemplate": {
+      "structure": {
+        "instruction": "Match the following PDF placeholders to my data schema fields. Provide confidence scores and reasoning for each match.",
+        "context": {
+          "documentType": "string (e.g., 'Monthly Account Statement', 'Policy Renewal Letter', 'Invoice')",
+          "industry": "string (e.g., 'Banking', 'Insurance', 'Telecom')",
+          "communicationPurpose": "string (e.g., 'Send to customers monthly', 'Legal disclosure', 'Payment request')",
+          "template_file_name": "string"
+        },
+        "pdfPlaceholdersFound": [
+          {
+            "id": "string (e.g., 'p001', 'p002')",
+            "text": "string (exact text from PDF, e.g., 'Cust_ID', 'AcctBal', 'Due_Dt')",
+            "section": "string (header | body | footer | repeating_section)",
+            "estimatedDataType": "string (optional, e.g., 'currency', 'date', 'account_number')"
+          }
+        ],
+        "dataSchemaAvailable": [
+          {
+            "fieldName": "string (e.g., 'customer_identifier', 'account_balance', 'due_date')",
+            "dataType": "string (e.g., 'string', 'decimal', 'date')",
+            "sampleValues": ["string (1-3 sample values)"],
+            "fieldCategory": "string (e.g., 'identifier', 'amount', 'date', 'name')"
+          }
+        ],
+        "mappingRules": {
+          "prefixStrip": ["Mr.", "Ms.", "Mrs.", "Dr."],
+          "abbreviationExpansions": {
+            "Cust": "Customer",
+            "Amt": "Amount",
+            "Ref": "Reference",
+            "Acct": "Account",
+            "Dt": "Date",
+            "Bal": "Balance",
+            "Txn": "Transaction",
+            "Id": "Identifier"
+          },
+          "fieldNameVariations": "Consider camelCase, snake_case, PascalCase, spacing variations, and abbreviations"
+        }
+      },
+      "exampleInput": {
+        "documentType": "Monthly Account Statement",
+        "industry": "Banking",
+        "pdfPlaceholders": [
+          {"id": "p001", "text": "Cust_ID", "section": "header"},
+          {"id": "p002", "text": "AcctBal", "section": "body"},
+          {"id": "p003", "text": "TxnDate", "section": "repeating_section"},
+          {"id": "p004", "text": "TxnAmt", "section": "repeating_section"},
+          {"id": "p005", "text": "SubTotal", "section": "body"}
+        ],
+        "dataSchema": [
+          {"fieldName": "customer_identifier", "dataType": "string", "sampleValues": ["CUST12345"], "fieldCategory": "identifier"},
+          {"fieldName": "account_balance", "dataType": "decimal", "sampleValues": ["5234.56"], "fieldCategory": "amount"},
+          {"fieldName": "transaction_date", "dataType": "date", "sampleValues": ["2024-01-15"], "fieldCategory": "date"},
+          {"fieldName": "transaction_amount", "dataType": "decimal", "sampleValues": ["125.50"], "fieldCategory": "amount"},
+          {"fieldName": "total_transactions", "dataType": "decimal", "sampleValues": ["2500.00"], "fieldCategory": "amount"}
+        ]
+      },
+      "exampleOutput": {
+        "field_mappings": [
+          {
+            "placeholder_id": "p001",
+            "placeholder_text": "Cust_ID",
+            "matched_data_field": "customer_identifier",
+            "confidence": 0.98,
+            "confidence_reasoning": "Direct abbreviation match: 'Cust_ID' = Customer_ID. Field position (header) and category (identifier) both support match.",
+            "alternative_matches": [],
+            "requires_manual_review": false
+          },
+          {
+            "placeholder_id": "p002",
+            "placeholder_text": "AcctBal",
+            "matched_data_field": "account_balance",
+            "confidence": 0.97,
+            "confidence_reasoning": "Clear abbreviation match: 'AcctBal' = Account Balance. Position (body section) and data type (decimal/amount) confirm.",
+            "alternative_matches": [],
+            "requires_manual_review": false
+          },
+          {
+            "placeholder_id": "p003",
+            "placeholder_text": "TxnDate",
+            "matched_data_field": "transaction_date",
+            "confidence": 0.95,
+            "confidence_reasoning": "Strong match: 'TxnDate' = Transaction Date. Position in repeating section and data type (date) confirm.",
+            "alternative_matches": [],
+            "requires_manual_review": false
+          },
+          {
+            "placeholder_id": "p004",
+            "placeholder_text": "TxnAmt",
+            "matched_data_field": "transaction_amount",
+            "confidence": 0.94,
+            "confidence_reasoning": "Clear match: 'TxnAmt' = Transaction Amount. Position in repeating section and data type (decimal) confirm.",
+            "alternative_matches": [],
+            "requires_manual_review": false
+          },
+          {
+            "placeholder_id": "p005",
+            "placeholder_text": "SubTotal",
+            "matched_data_field": "total_transactions",
+            "confidence": 0.88,
+            "confidence_reasoning": "Semantic match: 'SubTotal' likely refers to subtotal of transactions. Field name uses 'total_transactions' instead of 'subtotal', confidence slightly lower.",
+            "alternative_matches": [],
+            "requires_manual_review": false
+          }
+        ],
+        "unmapped_placeholders": [],
+        "unmapped_schema_fields": [],
+        "summary": {
+          "total_placeholders": 5,
+          "successful_matches": 5,
+          "requires_review": 0,
+          "overall_confidence": 0.94
+        }
+      }
+    }
+  },
+  "databaseSchema": {
+    "tables": {
+      "datasets": {
+        "description": "Master data uploads and schema definitions",
+        "columns": [
+          {"name": "id", "type": "UUID PRIMARY KEY"},
+          {"name": "user_id", "type": "UUID FOREIGN KEY (users.id)"},
+          {"name": "file_name", "type": "VARCHAR(255)"},
+          {"name": "file_type", "type": "ENUM: csv | json | xml | delimited"},
+          {"name": "file_size_bytes", "type": "INTEGER"},
+          {"name": "row_count", "type": "INTEGER"},
+          {"name": "column_count", "type": "INTEGER"},
+          {"name": "schema_json", "type": "JSONB (indexed)", "description": "Field definitions, data types, sample values"},
+          {"name": "repeating_row_patterns", "type": "JSONB", "description": "Detected transaction groups"},
+          {"name": "storage_path", "type": "VARCHAR(512)"},
+          {"name": "created_at", "type": "TIMESTAMP DEFAULT NOW()"},
+          {"name": "updated_at", "type": "TIMESTAMP DEFAULT NOW()"}
+        ]
+      },
+      "templates": {
+        "description": "PDF templates with extracted placeholders",
+        "columns": [
+          {"name": "id", "type": "UUID PRIMARY KEY"},
+          {"name": "user_id", "type": "UUID FOREIGN KEY"},
+          {"name": "dataset_id", "type": "UUID FOREIGN KEY (datasets.id)"},
+          {"name": "file_name", "type": "VARCHAR(255)"},
+          {"name": "file_size_bytes", "type": "INTEGER"},
+          {"name": "page_count", "type": "INTEGER"},
+          {"name": "paper_size", "type": "VARCHAR(50)"},
+          {"name": "orientation", "type": "ENUM: portrait | landscape"},
+          {"name": "font_family", "type": "VARCHAR(100)"},
+          {"name": "font_size", "type": "INTEGER"},
+          {"name": "extracted_content", "type": "JSONB", "description": "Placeholders, static sections, repeating blocks"},
+          {"name": "storage_path", "type": "VARCHAR(512)"},
+          {"name": "created_at", "type": "TIMESTAMP"}
+        ]
+      },
+      "field_mappings": {
+        "description": "PDF placeholder to data field mappings",
+        "columns": [
+          {"name": "id", "type": "UUID PRIMARY KEY"},
+          {"name": "template_id", "type": "UUID FOREIGN KEY (templates.id)"},
+          {"name": "placeholder_id", "type": "VARCHAR(255)"},
+          {"name": "placeholder_text", "type": "VARCHAR(1000)"},
+          {"name": "data_field_name", "type": "VARCHAR(255)"},
+          {"name": "confidence_score", "type": "DECIMAL(3,2)", "description": "0.00 to 1.00"},
+          {"name": "mapping_status", "type": "ENUM: auto_confirmed | manual_confirmed | needs_review | rejected"},
+          {"name": "mapping_source", "type": "ENUM: auto_gpt4 | manual_user"},
+          {"name": "gpt4_reasoning", "type": "TEXT", "description": "Explanation from GPT-4"},
+          {"name": "alternative_matches", "type": "JSONB", "description": "Ranked alternatives"},
+          {"name": "user_notes", "type": "TEXT"},
+          {"name": "created_at", "type": "TIMESTAMP"},
+          {"name": "updated_at", "type": "TIMESTAMP"}
+        ],
+        "indexes": [
+          "UNIQUE (template_id, placeholder_id)",
+          "ON mapping_status",
+          "ON confidence_score"
+        ]
+      },
+      "business_rules": {
+        "description": "Business rules for conditional content and calculations",
+        "columns": [
+          {"name": "id", "type": "UUID PRIMARY KEY"},
+          {"name": "template_id", "type": "UUID FOREIGN KEY (templates.id)"},
+          {"name": "rule_name", "type": "VARCHAR(255)"},
+          {"name": "rule_type", "type": "ENUM: conditional_display | calculation | formatting | validation"},
+          {"name": "condition_json", "type": "JSONB", "description": "AND/OR clauses"},
+          {"name": "action_json", "type": "JSONB", "description": "Target field, action type, value"},
+          {"name": "priority", "type": "INTEGER", "description": "Execution order"},
+          {"name": "is_active", "type": "BOOLEAN DEFAULT true"},
+          {"name": "created_at", "type": "TIMESTAMP"},
+          {"name": "updated_at", "type": "TIMESTAMP"}
+        ]
+      },
+      "composition_configs": {
+        "description": "Composition configuration with paper, font, and composition settings",
+        "columns": [
+          {"name": "id", "type": "UUID PRIMARY KEY"},
+          {"name": "template_id", "type": "UUID FOREIGN KEY"},
+          {"name": "dataset_id", "type": "UUID FOREIGN KEY"},
+          {"name": "rule_set_id", "type": "UUID"},
+          {"name": "paper_config", "type": "JSONB"},
+          {"name": "font_config", "type": "JSONB"},
+          {"name": "composition_settings", "type": "JSONB"},
+          {"name": "output_formats", "type": "VARCHAR[] DEFAULT ['pdf']"},
+          {"name": "include_report_file", "type": "BOOLEAN"},
+          {"name": "created_at", "type": "TIMESTAMP"}
+        ]
+      },
+      "composition_jobs": {
+        "description": "Async composition job tracking",
+        "columns": [
+          {"name": "id", "type": "UUID PRIMARY KEY"},
+          {"name": "config_id", "type": "UUID FOREIGN KEY (composition_configs.id)"},
+          {"name": "user_id", "type": "UUID FOREIGN KEY"},
+          {"name": "status", "type": "ENUM: queued | processing | completed | failed | partial_success", "index": true},
+          {"name": "total_records", "type": "INTEGER"},
+          {"name": "processed_records", "type": "INTEGER", "description": "Updated during job"},
+          {"name": "successful_documents", "type": "INTEGER"},
+          {"name": "failed_documents", "type": "INTEGER"},
+          {"name": "started_at", "type": "TIMESTAMP"},
+          {"name": "completed_at", "type": "TIMESTAMP"},
+          {"name": "execution_time_ms", "type": "INTEGER"},
+          {"name": "error_summary", "type": "JSONB", "description": "Aggregated errors"}
+        ]
+      },
+      "composed_documents": {
+        "description": "Generated PDF documents metadata",
+        "columns": [
+          {"name": "id", "type": "UUID PRIMARY KEY"},
+          {"name": "job_id", "type": "UUID FOREIGN KEY (composition_jobs.id)"},
+          {"name": "source_record_id", "type": "VARCHAR(255)"},
+          {"name": "template_id", "type": "UUID FOREIGN KEY"},
+          {"name": "file_name", "type": "VARCHAR(255)"},
+          {"name": "file_size_bytes", "type": "INTEGER"},
+          {"name": "page_count", "type": "INTEGER"},
+          {"name": "generated_at", "type": "TIMESTAMP"},
+          {"name": "document_metadata", "type": "JSONB", "description": "Headers, page breaks, subtotals info"},
+          {"name": "storage_path", "type": "VARCHAR(512)"},
+          {"name": "qa_status", "type": "ENUM: not_reviewed | passed | passed_with_warnings | failed"}
+        ]
+      },
+      "qa_reports": {
+        "description": "QA validation reports",
+        "columns": [
+          {"name": "id", "type": "UUID PRIMARY KEY"},
+          {"name": "job_id", "type": "UUID FOREIGN KEY (composition_jobs.id)"},
+          {"name": "overall_status", "type": "ENUM: pass | fail | review_required"},
+          {"name": "checks_performed", "type": "JSONB", "description": "Array of check results"},
+          {"name": "generated_at", "type": "TIMESTAMP"}
+        ]
+      }
+    }
+  },
+  "pydanticSchemas": {
+    "commonSchemas": {
+      "ErrorResponse": {
+        "fields": [
+          {"name": "code", "type": "str"},
+          {"name": "message", "type": "str"},
+          {"name": "details", "type": "dict | None"},
+          {"name": "timestamp", "type": "datetime"}
+        ]
+      },
+      "SuccessResponse": {
+        "fields": [
+          {"name": "success", "type": "bool"},
+          {"name": "data", "type": "Generic[T]"},
+          {"name": "timestamp", "type": "datetime"}
+        ]
+      },
+      "PaginationParams": {
+        "fields": [
+          {"name": "skip", "type": "int", "default": 0},
+          {"name": "limit", "type": "int", "default": 50},
+          {"name": "sort_by", "type": "str | None"},
+          {"name": "sort_order", "type": "Literal['asc', 'desc']", "default": "asc"}
+        ]
+      }
+    },
+    "masterDataSchemas": {
+      "MasterDataUploadRequest": {
+        "fields": [
+          {"name": "file", "type": "UploadFile"},
+          {"name": "fileType", "type": "Literal['csv', 'json', 'xml', 'delimited']"},
+          {"name": "delimiter", "type": "str | None"},
+          {"name": "hasHeader", "type": "bool"}
+        ]
+      },
+      "FieldDefinition": {
+        "fields": [
+          {"name": "fieldName", "type": "str"},
+          {"name": "dataType", "type": "Literal['string', 'integer', 'decimal', 'date', 'boolean', 'array']"},
+          {"name": "sampleValue", "type": "Any"},
+          {"name": "nullable", "type": "bool"},
+          {"name": "frequency", "type": "int"},
+          {"name": "inferredCategory", "type": "str"}
+        ]
+      },
+      "SchemaDefinition": {
+        "fields": [
+          {"name": "fields", "type": "list[FieldDefinition]"},
+          {"name": "detectedGroupingFields", "type": "list[dict]"},
+          {"name": "repeatingRowPatterns", "type": "list[dict]"}
+        ]
+      },
+      "MasterDataUploadResponse": {
+        "fields": [
+          {"name": "datasetId", "type": "str"},
+          {"name": "fileName", "type": "str"},
+          {"name": "fileSize", "type": "int"},
+          {"name": "rowCount", "type": "int"},
+          {"name": "columnCount", "type": "int"},
+          {"name": "schema", "type": "SchemaDefinition"}
+        ]
+      }
+    },
+    "fieldMappingSchemas": {
+      "FieldMappingRequest": {
+        "fields": [
+          {"name": "datasetId", "type": "str"},
+          {"name": "templateId", "type": "str"},
+          {"name": "pdfPlaceholders", "type": "list[dict]"},
+          {"name": "schemaFields", "type": "list[FieldDefinition]"},
+          {"name": "documentType", "type": "str"},
+          {"name": "industry", "type": "str"}
+        ]
+      },
+      "FieldMappingResult": {
+        "fields": [
+          {"name": "placeholderId", "type": "str"},
+          {"name": "placeholderText", "type": "str"},
+          {"name": "suggestedDataField", "type": "str"},
+          {"name": "confidence", "type": "float"},
+          {"name": "matchingReason", "type": "str"},
+          {"name": "alternativeMatches", "type": "list[dict]"},
+          {"name": "requiresManualReview", "type": "bool"}
+        ]
+      },
+      "FieldMappingResponse": {
+        "fields": [
+          {"name": "mappingResults", "type": "list[FieldMappingResult]"},
+          {"name": "unmappedPlaceholders", "type": "list[dict]"},
+          {"name": "unmappedDataFields", "type": "list[str]"},
+          {"name": "overallConfidence", "type": "float"}
+        ]
+      }
+    },
+    "businessRulesSchemas": {
+      "RuleCondition": {
+        "fields": [
+          {"name": "operator", "type": "Literal['AND', 'OR']"},
+          {"name": "clauses", "type": "list[ConditionClause]"}
+        ]
+      },
+      "ConditionClause": {
+        "fields": [
+          {"name": "field", "type": "str"},
+          {"name": "operator", "type": "Literal['equals', 'not_equals', 'greater_than', 'less_than', 'contains']"},
+          {"name": "value", "type": "Any"},
+          {"name": "dataType", "type": "str"}
+        ]
+      },
+      "RuleAction": {
+        "fields": [
+          {"name": "actionType", "type": "Literal['show_field', 'hide_field', 'calculate', 'set_text', 'apply_style']"},
+          {"name": "targetField", "type": "str"},
+          {"name": "actionValue", "type": "str | int | dict | None"},
+          {"name": "calculationFormula", "type": "str | None"}
+        ]
+      },
+      "BusinessRuleCreate": {
+        "fields": [
+          {"name": "ruleName", "type": "str"},
+          {"name": "ruleType", "type": "Literal['conditional_display', 'calculation', 'formatting', 'validation']"},
+          {"name": "condition", "type": "RuleCondition"},
+          {"name": "action", "type": "RuleAction"},
+          {"name": "priority", "type": "int"},
+          {"name": "isActive", "type": "bool", "default": True}
+        ]
+      }
+    },
+    "compositionSchemas": {
+      "PaperConfig": {
+        "fields": [
+          {"name": "paperSize", "type": "Literal['A4', 'A3', 'Letter', 'Custom']"},
+          {"name": "orientation", "type": "Literal['portrait', 'landscape']"},
+          {"name": "margins", "type": "dict (top, bottom, left, right)"}
+        ]
+      },
+      "FontConfig": {
+        "fields": [
+          {"name": "defaultFontFamily", "type": "str"},
+          {"name": "defaultFontSize", "type": "int"},
+          {"name": "defaultFontColor", "type": "str | None"}
+        ]
+      },
+      "CompositionSettings": {
+        "fields": [
+          {"name": "pageBreakHandler", "type": "Literal['orphan_widow_control', 'dynamic_reflow', 'hard_break']"},
+          {"name": "repeatingRowBehavior", "type": "Literal['keep_together', 'allow_split', 'smart_split']"},
+          {"name": "headerRepeatPolicy", "type": "Literal['first_page_only', 'all_pages']"},
+          {"name": "footerRepeatPolicy", "type": "Literal['first_page_only', 'all_pages', 'last_page_only']"},
+          {"name": "numberPagesAs", "type": "Literal['none', 'sequential', 'relative_to_section']"},
+          {"name": "balanceColumns", "type": "bool", "default": False}
+        ]
+      },
+      "CompositionConfigRequest": {
+        "fields": [
+          {"name": "templateId", "type": "str"},
+          {"name": "datasetId", "type": "str"},
+          {"name": "ruleSetId", "type": "str | None"},
+          {"name": "paperConfig", "type": "PaperConfig"},
+          {"name": "fontConfig", "type": "FontConfig"},
+          {"name": "compositionSettings", "type": "CompositionSettings"},
+          {"name": "outputFormats", "type": "list[Literal['pdf']]"},
+          {"name": "includeReportFile", "type": "bool"}
+        ]
+      },
+      "CompositionExecuteRequest": {
+        "fields": [
+          {"name": "compositionConfigId", "type": "str"},
+          {"name": "dataRecords", "type": "list[dict]"},
+          {"name": "executeMode", "type": "Literal['single_record', 'batch', 'dry_run']"}
+        ]
+      },
+      "CompositionJobResponse": {
+        "fields": [
+          {"name": "compositionJobId", "type": "str"},
+          {"name": "status", "type": "Literal['queued', 'processing', 'completed', 'failed', 'partial_success']"},
+          {"name": "documentsGenerated", "type": "int"},
+          {"name": "documentUrls", "type": "list[str]"},
+          {"name": "reportFileUrl", "type": "str | None"},
+          {"name": "executionTimeMs", "type": "int | None"},
+          {"name": "errors", "type": "list[dict]"}
+        ]
+      }
+    }
+  },
+  "reactComponentStructure": {
+    "componentHierarchy": {
+      "App": {
+        "children": ["CompositionWorkflow", "Navigation", "ErrorBoundary"]
+      },
+      "CompositionWorkflow": {
+        "description": "Main orchestrator for 8-step workflow",
+        "state": {
+          "currentStep": "integer (1-8)",
+          "datasetId": "string | null",
+          "templateId": "string | null",
+          "fieldMappings": "FieldMapping[]",
+          "businessRules": "BusinessRule[]",
+          "compositionConfig": "CompositionConfig | null"
+        },
+        "children": [
+          "Step1_MasterDataUpload",
+          "Step2_TemplatePdfUpload",
+          "Step3_FieldMappingReview",
+          "Step4_BusinessRulesConfig",
+          "Step5_DataValidation",
+          "Step6_CompositionConfig",
+          "Step7_ExecuteComposition",
+          "Step8_QAReview"
+        ]
+      },
+      "Step1_MasterDataUpload": {
+        "subComponents": ["FileUploadZone", "FileTypeSelector", "SchemaPreview", "ProgressIndicator"],
+        "apiEndpoint": "POST /api/v1/master-data/upload"
+      },
+      "Step2_TemplatePdfUpload": {
+        "subComponents": ["PdfUploadZone", "PaperConfigForm", "FontConfigForm", "PdfPreview", "ExtractedContentsList"],
+        "apiEndpoint": "POST /api/v1/template-pdf/upload"
+      },
+      "Step3_FieldMappingReview": {
+        "subComponents": ["MappingRequestForm", "MappingProgressIndicator", "MappingsTable", "UnmappedPlaceholdersList", "ConfidenceSummary"],
+        "apiEndpoints": ["POST /api/v1/field-mapping/auto-match", "POST /api/v1/field-mapping/confirm"]
+      },
+      "Step4_BusinessRulesConfig": {
+        "subComponents": ["RuleTypeSelector", "RuleBuilder", "RulesList", "RuleTemplates"],
+        "apiEndpoint": "POST /api/v1/business-rules/create"
+      },
+      "Step5_DataValidation": {
+        "subComponents": ["SampleDataPreview", "ValidationProgressBar", "ErrorsTable", "WarningsTable", "FixSuggestionsPanel"],
+        "apiEndpoint": "POST /api/v1/data-validation/validate-sample"
+      },
+      "Step6_CompositionConfig": {
+        "subComponents": ["PaperConfigurationPanel", "FontConfigurationPanel", "CompositionSettingsPanel", "ConfigurationSummary"],
+        "apiEndpoint": "POST /api/v1/composition/configure"
+      },
+      "Step7_ExecuteComposition": {
+        "subComponents": ["ExecutionModeSelector", "CompositionProgressTracker", "GeneratedDocumentsList", "ErrorDetailsList"],
+        "apiEndpoints": ["POST /api/v1/composition/execute", "GET /api/v1/composition/job/{jobId}/status"]
+      },
+      "Step8_QAReview": {
+        "subComponents": ["QACheckSelection", "QAChecklistResults", "DocumentPreviewGallery", "ApprovalWorkflow"],
+        "apiEndpoint": "POST /api/v1/qa/validate-output"
+      }
+    },
+    "sharedComponents": [
+      "FileUploadZone",
+      "DataTable",
+      "PdfPreview",
+      "ErrorAlert",
+      "SuccessAlert",
+      "LoadingSpinner",
+      "ProgressBar",
+      "StepIndicator"
+    ]
+  },
+  "fastAPIServices": {
+    "fieldMappingService": {
+      "methods": [
+        {
+          "name": "auto_match_fields",
+          "signature": "async def auto_match_fields(dataset_id: str, template_id: str, placeholders: list, schema_fields: list, context: dict) -> FieldMappingResponse",
+          "description": "Call GPT-4 API for field mapping with fallback",
+          "gpt4Config": {
+            "model": "gpt-4o",
+            "temperature": 0.3,
+            "topP": 0.9,
+            "maxTokens": 2000,
+            "responseFormat": "json_object"
+          },
+          "errorHandling": [
+            "Retry on timeout (exponential backoff)",
+            "Fall back to similarity-based matching if GPT-4 fails",
+            "Log all API calls for audit trail",
+            "Return partial results if timeout"
+          ]
+        },
+        {
+          "name": "save_confirmed_mappings",
+          "signature": "async def save_confirmed_mappings(template_id: str, mappings: list) -> None",
+          "description": "Persist user-confirmed mappings to database"
+        }
+      ]
+    },
+    "pdfCompositionService": {
+      "methods": [
+        {
+          "name": "compose_document",
+          "signature": "async def compose_document(template_id: str, data_record: dict, config: CompositionConfig, rules: list[BusinessRule]) -> bytes",
+          "steps": [
+            "Load PDF template from storage",
+            "Apply field mappings to data record",
+            "Execute business rules on data",
+            "Render to PDF with PyMuPDF or ReportLab",
+            "Handle page breaks (orphan/widow control)",
+            "Insert headers/footers consistently",
+            "Handle repeating row sections with smart breaks",
+            "Apply dynamic field formatting",
+            "Validate output (QA checks)",
+            "Return PDF bytes"
+          ],
+          "algorithms": {
+            "orphanWidowControl": "Detect single row at page end, reflow to previous page if fits, otherwise push section to next",
+            "repeatingRowHandling": "Keep transaction blocks together, break only when necessary",
+            "subtotalPositioning": "Print after last transaction row, highlight if configured",
+            "headerFooterConsistency": "Repeat on all pages (or per config), maintain margins"
+          }
+        },
+        {
+          "name": "apply_business_rules",
+          "signature": "def apply_business_rules(data: dict, rules: list[BusinessRule]) -> dict",
+          "description": "Execute all rules in priority order on data record"
+        },
+        {
+          "name": "evaluate_condition",
+          "signature": "def evaluate_condition(data: dict, condition: RuleCondition) -> bool",
+          "description": "Evaluate AND/OR conditions safely against data"
+        },
+        {
+          "name": "evaluate_formula",
+          "signature": "def evaluate_formula(formula: str, data: dict) -> Any",
+          "description": "Safely evaluate calculation formulas with field substitution (no arbitrary code execution)"
+        }
+      ]
+    },
+    "compositionJobProcessor": {
+      "description": "Celery async task for batch composition",
+      "taskName": "process_composition_job",
+      "workflow": [
+        "Load config from database",
+        "Load template from storage",
+        "Load business rules",
+        "For each data record:",
+        "  - Try compose_document",
+        "  - Catch and log errors",
+        "  - Save composed document metadata",
+        "  - Update job progress every 10 records",
+        "Generate CSV report if requested",
+        "Update job status to completed or partial_success",
+        "Send webhook notification"
+      ],
+      "progressTracking": {
+        "updateFrequency": "Every 10 records",
+        "clientPolling": "GET /api/v1/composition/job/{jobId}/status every 2-3 seconds",
+        "wsOption": "Real-time updates via WebSocket"
+      }
+    },
+    "validationService": {
+      "layers": [
+        "Schema compliance (data types, nullability)",
+        "Format validation (currency, dates, emails)",
+        "Business rule evaluation",
+        "Required field presence",
+        "Cross-field validations",
+        "Range checks"
+      ]
+    }
+  },
+  "errorHandling": {
+    "errorCodes": {
+      "INVALID_FILE_FORMAT": "File format not supported",
+      "SCHEMA_INFERENCE_FAILED": "Could not infer schema from file",
+      "PDF_EXTRACTION_FAILED": "Could not extract placeholders from PDF",
+      "NO_CONFIDENT_MATCHES": "AI could not confidently map fields, manual review required",
+      "BUSINESS_RULE_CONFLICT": "Business rules conflict with each other",
+      "VALIDATION_FAILED": "Sample data validation failed",
+      "COMPOSITION_FAILED": "Document composition failed during PDF generation",
+      "INSUFFICIENT_DATA": "Not enough records for composition",
+      "GPT4_API_ERROR": "OpenAI API error or timeout, using fallback",
+      "STORAGE_ERROR": "File storage operation failed"
+    },
+    "httpStatusCodes": {
+      "400": "Invalid request parameters or file format",
+      "401": "Authentication required",
+      "403": "User does not have permission",
+      "404": "Resource not found",
+      "422": "Business logic validation failed",
+      "500": "Internal server error",
+      "504": "Composition timeout (too many records or large PDFs)"
+    },
+    "retryStrategy": {
+      "gpt4_timeout": "Exponential backoff: 1s, 2s, 4s, 8s (max 3 retries)",
+      "database_deadlock": "Retry with random delay",
+      "file_io": "Retry up to 2 times",
+      "composition_job_failure": "Mark record as failed, continue with batch"
+    }
+  },
+  "performanceTargets": {
+    "apiResponseTimes": {
+      "masterDataUpload": "< 60s (depends on file size)",
+      "templatePdfUpload": "< 45s",
+      "fieldMappingAutoMatch": "< 30s (GPT-4 call)",
+      "businessRulesCreate": "< 15s",
+      "dataValidation": "< 45s",
+      "compositionExecute": "Return immediately (async job)"
+    },
+    "scalability": {
+      "datasetsSize": "1M+ rows (process in batches)",
+      "documentsPerJob": "100k+ documents (async scaling)",
+      "concurrentJobs": "50+ simultaneous (Celery + Redis)",
+      "throughput": "~1000 documents/minute on standard instance"
+    },
+    "optimization": {
+      "fieldMappingCaching": "Cache by (template_id, schema_version_hash)",
+      "pdfRenderingOptimization": "Use PyMuPDF for fast extraction, ReportLab for generation",
+      "databaseIndexing": "On template_id, mapping_status, confidence_score, job status",
+      "resultsStreaming": "Stream PDFs to S3 as documents complete"
+    }
+  },
+  "deploymentConfig": {
+    "containerization": "Docker with Python 3.10, FastAPI, PostgreSQL driver",
+    "orchestration": "Docker Compose (dev), Kubernetes (production)",
+    "environmentVariables": {
+      "OPENAI_API_KEY": "secret",
+      "DATABASE_URL": "postgresql://user:pass@host/db",
+      "REDIS_URL": "redis://localhost:6379",
+      "STORAGE_TYPE": "s3 or local",
+      "S3_BUCKET": "ccm-composition-dev",
+      "AWS_REGION": "us-east-1",
+      "LOG_LEVEL": "INFO"
+    },
+    "monitoring": {
+      "apiResponseTimes": "Target <200ms",
+      "celeryQueueDepth": "Alert if >100 jobs queued",
+      "databaseConnections": "Monitor connection pool usage",
+      "s3Storage": "Track storage usage",
+      "openaiQuota": "Monitor API usage and cost"
+    }
+  },
+  "implementationPriority": [
+    "Database models + migrations",
+    "API schemas (Pydantic)",
+    "Master data upload & schema extraction",
+    "PDF extraction service",
+    "GPT-4 field mapping service",
+    "Business rules service",
+    "Composition service (PDF rendering)",
+    "Async job processing (Celery)",
+    "React components (8-step workflow)",
+    "QA validation service",
+    "Testing + deployment"
+  ],
+  "fileStructure": {
+    "projectRoot": {
+      "app": {
+        "main.py": "FastAPI app initialization",
+        "config.py": "Environment configuration",
+        "dependencies.py": "Dependency injection",
+        "api/v1": {
+          "endpoints": {
+            "master_data.py": "Master data upload endpoints",
+            "template_pdf.py": "Template PDF upload endpoints",
+            "field_mapping.py": "Field mapping endpoints",
+            "business_rules.py": "Business rules CRUD",
+            "data_validation.py": "Data validation endpoints",
+            "composition_config.py": "Composition configuration",
+            "composition.py": "Composition execution",
+            "qa.py": "QA validation"
+          }
+        },
+        "schemas": {
+          "master_data.py": "Pydantic models for master data",
+          "template.py": "Template-related schemas",
+          "field_mapping.py": "Field mapping schemas",
+          "business_rules.py": "Business rule schemas",
+          "composition.py": "Composition schemas",
+          "common.py": "Shared schemas"
+        },
+        "models": {
+          "database.py": "SQLAlchemy ORM models"
+        },
+        "services": {
+          "master_data_service.py": "Master data business logic",
+          "pdf_extraction_service.py": "PDF processing",
+          "field_mapping_service.py": "Field mapping with GPT-4",
+          "business_rules_service.py": "Business rule validation",
+          "validation_service.py": "Data validation logic",
+          "composition_service.py": "PDF composition",
+          "pdf_generation_service.py": "PDF rendering",
+          "qa_service.py": "QA checks",
+          "storage_service.py": "File operations"
+        },
+        "workers": {
+          "composition_worker.py": "Celery task"
+        },
+        "utils": {
+          "file_utils.py": "File parsing",
+          "pdf_utils.py": "PDF utilities",
+          "gpt4_prompts.py": "GPT-4 prompt templates",
+          "formatting_utils.py": "Formatting helpers"
+        }
+      },
+      "tests": {
+        "test_master_data.py": "Unit tests",
+        "fixtures.py": "Test fixtures"
+      }
+    }
+  },
+  "developmentSetup": {
+    "prerequisites": [
+      "Python 3.10+",
+      "PostgreSQL 13+",
+      "Redis 6+",
+      "Docker (optional)"
+    ],
+    "localSetup": [
+      "git clone <repo>",
+      "python -m venv venv",
+      "source venv/bin/activate",
+      "pip install -r requirements.txt",
+      "docker-compose -f docker-compose.dev.yml up -d",
+      "alembic upgrade head",
+      "uvicorn app.main:app --reload",
+      "celery -A app.workers.composition_worker worker --loglevel=info"
+    ],
+    "testing": [
+      "pytest tests/unit/ -v",
+      "pytest tests/integration/ -v",
+      "pytest --cov=app tests/"
+    ]
+  }
+}
