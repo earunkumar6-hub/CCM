@@ -12,8 +12,6 @@ interface Props {
 }
 
 export default function Step4_MappingReview({ dataset, template, onComplete, existing }: Props) {
-  const [documentType, setDocumentType] = useState("Monthly Account Statement");
-  const [industry, setIndustry] = useState("Banking");
   const [loading, setLoading] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,8 +26,6 @@ export default function Step4_MappingReview({ dataset, template, onComplete, exi
       const res = await apiClient.post<FieldMappingResponse>("/field-mapping/auto-match", {
         datasetId: dataset.datasetId,
         templateId: template.templateId,
-        documentType,
-        industry,
       });
       onComplete(res.data);
       const initialOverrides: Record<string, string> = {};
@@ -76,19 +72,6 @@ export default function Step4_MappingReview({ dataset, template, onComplete, exi
 
       {error && <ErrorAlert message={error} />}
       {confirmed && <SuccessAlert message="Mappings confirmed and saved." />}
-
-      <div className="row">
-        <div className="field">
-          <label>Document Type</label>
-          <input type="text" value={documentType} onChange={(e) => setDocumentType(e.target.value)} />
-        </div>
-        <div className="field">
-          <label>Industry</label>
-          <select value={industry} onChange={(e) => setIndustry(e.target.value)}>
-            <option>Banking</option><option>Insurance</option><option>Healthcare</option><option>Telecom</option><option>Utilities</option>
-          </select>
-        </div>
-      </div>
 
       <button onClick={runAutoMatch} disabled={loading}>
         {loading ? <LoadingSpinner label="Calling GPT-4 for field mapping..." /> : "Run AI Auto-Match"}

@@ -25,6 +25,7 @@ export default function Step6_CompositionConfig({ templateId, datasetId, onCompl
   const [dateFormat, setDateFormat] = useState("");
   const [currencyDecimalPlaces, setCurrencyDecimalPlaces] = useState(2);
   const [currencyThousandsSeparator, setCurrencyThousandsSeparator] = useState(",");
+  const [currencySymbol, setCurrencySymbol] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,6 +47,7 @@ export default function Step6_CompositionConfig({ templateId, datasetId, onCompl
         dateFormat: dateFormat || null,
         currencyDecimalPlaces,
         currencyThousandsSeparator,
+        currencySymbol,
       });
       onComplete(res.data);
     } catch (e) {
@@ -135,12 +137,22 @@ export default function Step6_CompositionConfig({ templateId, datasetId, onCompl
           <select value={dateFormat} onChange={(e) => setDateFormat(e.target.value)}>
             <option value="">Keep as in source data</option>
             <option value="%Y-%m-%d">2024-02-01 (ISO)</option>
-            <option value="%m/%d/%Y">02/01/2024 (US)</option>
-            <option value="%d/%m/%Y">01/02/2024 (EU)</option>
+            <option value="%m/%d/%Y">02/01/2024 (MM/DD/YYYY)</option>
+            <option value="%d/%m/%Y">01/02/2024 (DD/MM/YYYY)</option>
             <option value="%d-%m-%Y">01-02-2024</option>
+            <option value="%d %b">03 Feb (DD MMM)</option>
+            <option value="%d %b %Y">03 Feb 2024 (DD MMM YYYY)</option>
             <option value="%b %d, %Y">Feb 01, 2024</option>
             <option value="%B %d, %Y">February 01, 2024</option>
           </select>
+        </div>
+        <div className="field">
+          <label>Currency Symbol</label>
+          <input
+            type="text" placeholder="$" value={currencySymbol}
+            onChange={(e) => setCurrencySymbol(e.target.value)}
+            style={{ width: 60 }}
+          />
         </div>
         <div className="field">
           <label>Currency Decimal Places</label>

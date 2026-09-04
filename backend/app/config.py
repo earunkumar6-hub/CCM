@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     storage_path: str = "./storage"
     log_level: str = "INFO"
     cors_origins: str = "http://localhost:5173"
+    app_auth_username: str = "admin"
+    app_auth_password: str = ""
 
     @property
     def cors_origin_list(self) -> list[str]:

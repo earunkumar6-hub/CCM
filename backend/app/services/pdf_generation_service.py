@@ -22,6 +22,7 @@ def render_repeating_rows(
     date_format: str | None = None,
     currency_decimal_places: int = 2,
     currency_thousands_separator: str = ",",
+    currency_symbol: str = "",
     trailing_blocks: list[dict[str, Any]] | None = None,
     placeholder_values: dict[str, str] | None = None,
 ) -> bytes:
@@ -30,6 +31,7 @@ def render_repeating_rows(
         date_format=date_format,
         currency_decimal_places=currency_decimal_places,
         currency_thousands_separator=currency_thousands_separator,
+        currency_symbol=currency_symbol,
         trailing_blocks=trailing_blocks,
         placeholder_values=placeholder_values,
     )

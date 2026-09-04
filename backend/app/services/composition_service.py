@@ -13,13 +13,16 @@ from app.services.business_rules_service import apply_business_rules
 from app.services.pdf_generation_service import (
     apply_collapsible_stacks, count_pages, inject_pagination, render, render_repeating_rows,
 )
-from app.utils.formatting_utils import build_filename, coerce_value, format_currency_value, format_date_value
+from app.utils.formatting_utils import (
+    build_filename, coerce_value, format_currency_value, format_date_range_value, format_date_value,
+)
 from app.utils.pdf_utils import is_page_count_field, is_page_number_field
 
 DEFAULT_FORMAT_OPTIONS: dict[str, Any] = {
     "dateFormat": None,
     "currencyDecimalPlaces": 2,
     "currencyThousandsSeparator": ",",
+    "currencySymbol": "",
     "fieldTypes": {},
 }
 
@@ -56,7 +59,19 @@ def _format_top_level_value(raw_value: Any, data_field_name: str, format_options
         field_type is None and any(k in subfield_name for k in ("amount", "amt", "price", "total", "balance", "fee"))
     )
     if is_currency:
-        return format_currency_value(raw_value, format_options["currencyDecimalPlaces"], format_options["currencyThousandsSeparator"])
+        return format_currency_value(
+            raw_value, format_options["currencyDecimalPlaces"], format_options["currencyThousandsSeparator"],
+            format_options.get("currencySymbol", ""),
+        )
+
+    # A "date - date" range (e.g. statement_period: "02/01/2024 - 02/29/2024") isn't
+    # a single date shape, so it's schema-inferred as a plain string and never hits
+    # the is_date branch above - try it as a range on the way out instead of leaving
+    # it unformatted regardless of the configured date format.
+    if format_options["dateFormat"]:
+        range_formatted = format_date_range_value(raw_value, format_options["dateFormat"])
+        if range_formatted is not None:
+            return range_formatted
 
     return str(raw_value)
 
@@ -124,6 +139,7 @@ def compose_document(
         date_format=format_options["dateFormat"],
         currency_decimal_places=format_options["currencyDecimalPlaces"],
         currency_thousands_separator=format_options["currencyThousandsSeparator"],
+        currency_symbol=format_options.get("currencySymbol", ""),
         trailing_blocks=trailing_blocks,
         placeholder_values=placeholder_values,
     )

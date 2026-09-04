@@ -77,18 +77,49 @@ def format_date_value(value: Any, date_format: str | None) -> str | None:
     return None
 
 
-def format_currency_value(value: Any, decimal_places: int = 2, thousands_separator: str = ",") -> str:
-    """Reformat a numeric value with a configurable decimal-place count and
-    thousands-grouping character. Non-numeric values pass through unchanged."""
+DATE_RANGE_RE = re.compile(r"^(.+?)\s*(-|to|–|—)\s*(.+)$", re.IGNORECASE)
+
+
+def format_date_range_value(value: Any, date_format: str | None) -> str | None:
+    """Reformat a "date - date" style range value (e.g. a statement period) per the
+    configured date format, reformatting each side independently. Only applies when
+    BOTH halves actually parse as a recognized date - fields like this are typically
+    schema-inferred as plain "string" (the combined value isn't a single date shape),
+    so they never reach format_date_value's own per-field check at all; this is a
+    separate, self-validating path callers try alongside it. Returns None (not the
+    original string) if it doesn't look like a two-date range, so the caller can fall
+    back to whatever it would otherwise do."""
+    if value is None or date_format is None or str(value).strip() == "":
+        return None
+    match = DATE_RANGE_RE.match(str(value).strip())
+    if not match:
+        return None
+    start_raw, separator, end_raw = match.groups()
+    start_formatted = format_date_value(start_raw, date_format)
+    end_formatted = format_date_value(end_raw, date_format)
+    if start_formatted is None or end_formatted is None:
+        return None
+    display_separator = "-" if separator in ("-", "–", "—") else separator
+    return f"{start_formatted} {display_separator} {end_formatted}"
+
+
+def format_currency_value(
+    value: Any, decimal_places: int = 2, thousands_separator: str = ",", currency_symbol: str = ""
+) -> str:
+    """Reformat a numeric value with a configurable decimal-place count,
+    thousands-grouping character, and currency indicator (e.g. "$"). Non-numeric
+    values pass through unchanged. The symbol is placed after any minus sign
+    (-$214.50), not before it, to match how currency is normally written."""
     try:
         num = float(str(value).replace(",", "").replace("$", ""))
     except (ValueError, TypeError):
         return str(value)
     decimal_places = max(0, min(int(decimal_places), 6))
-    formatted = f"{num:,.{decimal_places}f}"
+    sign = "-" if num < 0 else ""
+    formatted = f"{abs(num):,.{decimal_places}f}"
     if thousands_separator != ",":
         formatted = formatted.replace(",", thousands_separator)
-    return formatted
+    return f"{sign}{currency_symbol}{formatted}"
 
 
 def build_filename(template_str: str | None, record: dict[str, Any], fallback: str) -> str:

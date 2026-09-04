@@ -90,7 +90,7 @@ export default function Step1_MasterDataUpload({ onComplete, existing }: Props) 
           <table>
             <thead>
               <tr>
-                <th>Field</th><th>Type</th><th>Category</th><th>Sample</th><th>Nullable</th>
+                <th>Field</th><th>Type</th><th>Category</th><th>Nullable</th>
               </tr>
             </thead>
             <tbody>
@@ -99,7 +99,6 @@ export default function Step1_MasterDataUpload({ onComplete, existing }: Props) 
                   <td>{f.fieldName}</td>
                   <td>{f.dataType}</td>
                   <td>{f.inferredCategory}</td>
-                  <td>{String(f.sampleValue ?? "")}</td>
                   <td>{f.nullable ? "yes" : "no"}</td>
                 </tr>
               ))}

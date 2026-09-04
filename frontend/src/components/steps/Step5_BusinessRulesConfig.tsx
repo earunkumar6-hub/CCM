@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { apiClient } from "../../api/client";
 import type { BusinessRule } from "../../types";
 import { ErrorAlert, SuccessAlert } from "../shared/Alerts";
-import FileUploadZone from "../shared/FileUploadZone";
 
 interface Props {
   templateId: string;
@@ -53,8 +52,6 @@ export default function Step5_BusinessRulesConfig({ templateId, onRulesChange }:
   const [importing, setImporting] = useState(false);
   const [importSummary, setImportSummary] = useState<string | null>(null);
 
-  const [documentType, setDocumentType] = useState("Monthly Account Statement");
-  const [industry, setIndustry] = useState("Banking");
   const [suggesting, setSuggesting] = useState(false);
   const [suggestions, setSuggestions] = useState<SuggestedRule[]>([]);
   const [selectedSuggestions, setSelectedSuggestions] = useState<Set<number>>(new Set());
@@ -127,24 +124,6 @@ export default function Step5_BusinessRulesConfig({ templateId, onRulesChange }:
     return { imported: imported.length, total: items.length, failures };
   }
 
-  async function importRulesFile(file: File) {
-    setImporting(true);
-    setError(null);
-    setImportSummary(null);
-    try {
-      const text = await file.text();
-      const { imported, total, failures } = await applyRulesFromText(text);
-      setImportSummary(
-        `Imported ${imported} of ${total} rule(s).` +
-        (failures.length > 0 ? ` Skipped: ${failures.join("; ")}` : "")
-      );
-    } catch (e) {
-      setError(`Could not read rules file: ${(e as Error).message}`);
-    } finally {
-      setImporting(false);
-    }
-  }
-
   async function suggestRules() {
     setSuggesting(true);
     setError(null);
@@ -152,7 +131,7 @@ export default function Step5_BusinessRulesConfig({ templateId, onRulesChange }:
     try {
       const res = await apiClient.post<{ suggestedRules: SuggestedRule[]; unmappedConditionalBlocks: string[]; droppedCount: number }>(
         "/business-rules/suggest",
-        { templateId, documentType, industry }
+        { templateId }
       );
       setSuggestions(res.data.suggestedRules);
       setUnmappedConditionalBlocks(res.data.unmappedConditionalBlocks);
@@ -219,16 +198,6 @@ export default function Step5_BusinessRulesConfig({ templateId, onRulesChange }:
       <p className="muted" style={{ marginTop: -6 }}>
         AI reads your data schema and a few sample records (customer identity fields are masked before anything is sent) and proposes candidate rules. Nothing is applied automatically — check the ones you want below, then Apply.
       </p>
-      <div className="row">
-        <div className="field">
-          <label>Document Type</label>
-          <input type="text" value={documentType} onChange={(e) => setDocumentType(e.target.value)} />
-        </div>
-        <div className="field">
-          <label>Industry</label>
-          <input type="text" value={industry} onChange={(e) => setIndustry(e.target.value)} />
-        </div>
-      </div>
       <button onClick={suggestRules} disabled={suggesting}>{suggesting ? "Analyzing data..." : "Suggest Rules from Data"}</button>
 
       {suggestions.length > 0 && (
@@ -262,16 +231,6 @@ export default function Step5_BusinessRulesConfig({ templateId, onRulesChange }:
           </button>
         </div>
       )}
-
-      <h3 style={{ marginTop: 24 }}>Import from JSON</h3>
-      <p className="muted" style={{ marginTop: -6 }}>
-        Upload a JSON file — an array of rule objects (<code>ruleName</code>, <code>ruleType</code>, <code>condition</code>, <code>action</code>, <code>priority</code>, <code>isActive</code>). Rules are added to this template; a <code>templateId</code> in the file is ignored.
-      </p>
-      <FileUploadZone
-        label={importing ? "Importing rules..." : "Drop a business rules JSON file here, or click to browse"}
-        accept=".json,application/json"
-        onFileSelected={importRulesFile}
-      />
 
       <h3 style={{ marginTop: 24 }}>Existing Rules</h3>
       {rules.length === 0 && <div className="muted">No rules configured yet.</div>}

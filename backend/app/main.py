@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.v1.router import api_router
+from app.auth_middleware import BasicAuthMiddleware
 from app.config import settings
 from app.database import Base, engine
 from app.models import database as _models  # noqa: F401 - ensures models are registered
@@ -16,6 +17,10 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="AI CCM Composition Prototype", version="1.0")
 
+# Order matters: CORS is added last so it ends up outermost, applying CORS
+# headers to auth's 401 responses too - otherwise the browser can't even read
+# the 401/WWW-Authenticate to prompt for credentials, it just sees a CORS error.
+app.add_middleware(BasicAuthMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,

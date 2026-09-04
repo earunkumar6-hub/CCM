@@ -112,6 +112,7 @@ class CompositionConfig(Base):
     date_format = Column(String(50), nullable=True)
     currency_decimal_places = Column(Integer, default=2)
     currency_thousands_separator = Column(String(5), default=",")
+    currency_symbol = Column(String(10), nullable=True, default="")
     created_at = Column(DateTime, default=utcnow)
 
 

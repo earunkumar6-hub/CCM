@@ -40,6 +40,7 @@ def _execute_job_background(job_id: str, records: list[dict], include_report_fil
             "dateFormat": config.date_format,
             "currencyDecimalPlaces": config.currency_decimal_places,
             "currencyThousandsSeparator": config.currency_thousands_separator,
+            "currencySymbol": config.currency_symbol or "",
             "fieldTypes": field_types,
         }
         run_composition_job(

@@ -14,11 +14,13 @@ MASK_TAGS = {
     "identifier": "[REDACTED_ID]",
     "address": "[REDACTED_ADDRESS]",
     "phone": "[REDACTED_PHONE]",
+    "email": "[REDACTED_EMAIL]",
+    "dob": "[REDACTED_DOB]",
 }
 
 _IDENTIFIER_CONTEXT = (
     "policy", "account", "customer", "cust", "subscriber",
-    "national", "member", "client", "citizen", "insured",
+    "national", "member", "client", "citizen", "insured", "card",
 )
 
 
@@ -31,8 +33,8 @@ def _normalize(field_name: str) -> str:
 def classify_field(field_name: str) -> str | None:
     """Return the identity category for a field name, or None if it isn't one.
 
-    Categories: "name", "identifier" (policy/account/customer/subscriber IDs),
-    "address", "phone".
+    Categories: "name", "identifier" (policy/account/customer/subscriber/card
+    IDs), "address", "phone", "email", "dob".
     """
     normalized = _normalize(field_name)
     if not normalized:
@@ -47,13 +49,17 @@ def classify_field(field_name: str) -> str | None:
         return "phone"
     if "contact" in normalized and (tokens & {"no", "num", "number"}):
         return "phone"
+    if "email" in normalized:
+        return "email"
+    if "dob" in tokens or "birth" in normalized:
+        return "dob"
     if "name" in normalized:
         return "name"
     if "id" in tokens:
         return "identifier"
     if (tokens & {"no", "number", "num"}) and any(c in normalized for c in _IDENTIFIER_CONTEXT):
         return "identifier"
-    if any(k in normalized for k in ("ssn", "aadhaar", "aadhar", "passport")):
+    if any(k in normalized for k in ("ssn", "aadhaar", "aadhar", "passport", "cvv", "cvc")):
         return "identifier"
     return None
 

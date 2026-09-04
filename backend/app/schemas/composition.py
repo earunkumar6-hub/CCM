@@ -45,6 +45,7 @@ class CompositionConfigRequest(BaseModel):
     dateFormat: Optional[str] = None
     currencyDecimalPlaces: int = 2
     currencyThousandsSeparator: str = ","
+    currencySymbol: str = ""
 
 
 class CompositionConfigResponse(BaseModel):

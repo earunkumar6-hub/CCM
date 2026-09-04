@@ -23,6 +23,7 @@ def configure(request: CompositionConfigRequest, db: Session = Depends(get_db)):
         date_format=request.dateFormat,
         currency_decimal_places=request.currencyDecimalPlaces,
         currency_thousands_separator=request.currencyThousandsSeparator,
+        currency_symbol=request.currencySymbol,
     )
     db.add(config)
     db.commit()

@@ -3,7 +3,7 @@ from typing import Any
 
 import fitz  # PyMuPDF
 
-from app.utils.formatting_utils import format_currency_value, format_date_value
+from app.utils.formatting_utils import format_currency_value, format_date_range_value, format_date_value
 
 # {{cond:VARIABLE_NAME}} - a conditional block, not a plain data placeholder. Its
 # value comes from evaluating business-rule conditions against VARIABLE_NAME (a
@@ -198,7 +198,7 @@ def extract_pdf_content(pdf_bytes: bytes) -> dict[str, Any]:
 
         repeating_blocks = _detect_repeating_blocks(placeholders) + _detect_dotted_repeating_rows(placeholders)
         collapsible_stacks = _detect_collapsible_stacks(placeholders)
-        trailing_blocks = _detect_trailing_blocks(placeholders)
+        trailing_blocks = _detect_trailing_blocks(placeholders, doc)
 
         avg_font_size = round(sum(font_sizes) / len(font_sizes)) if font_sizes else 10
         avg_font_size = min(max(avg_font_size, 8), 14)
@@ -338,7 +338,34 @@ def _detect_collapsible_stacks(placeholders: list[dict[str, Any]]) -> list[dict[
     return stacks
 
 
-def _detect_trailing_blocks(placeholders: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _find_divider_line_above(page: "fitz.Page", top_y: float, x0: float, x1: float) -> dict[str, Any] | None:
+    """A thin horizontal rule sitting a few points directly above a trailing
+    block's first item (e.g. the line between a transaction table and the balance
+    box beneath it) - a template graphic, not a placeholder, so it isn't captured
+    anywhere else. Found here so it can be erased from its old spot and redrawn
+    just above the block's relocated position, instead of staying frozen at its
+    original coordinates where an expanded table would otherwise run through it."""
+    best = None
+    for d in page.get_drawings():
+        rect = d.get("rect")
+        if not rect or rect.height > 2 or rect.width < 20:
+            continue
+        gap = top_y - rect.y0
+        if not (0 < gap <= 15):
+            continue
+        if rect.x1 < x0 - 5 or rect.x0 > x1 + 5:
+            continue
+        if best is None or gap < best["gap"]:
+            best = {
+                "x0": rect.x0, "x1": rect.x1, "y": rect.y0,
+                "color": list(d.get("color") or (0, 0, 0)),
+                "width": d.get("width") or 1.0,
+                "gap": gap,
+            }
+    return best
+
+
+def _detect_trailing_blocks(placeholders: list[dict[str, Any]], doc: "fitz.Document | None" = None) -> list[dict[str, Any]]:
     """Find the static summary fields that sit below a repeating row's prototype on
     the same page (e.g. a balance-summary box below a transaction table). These are
     currently pinned to the template's fixed coordinates, which only fits the
@@ -368,10 +395,20 @@ def _detect_trailing_blocks(placeholders: list[dict[str, Any]]) -> list[dict[str
         top = trailing[0]
         top_baseline = top["position"]["y"] + top["fontSize"] - 2
         block_counter += 1
+
+        divider_line = None
+        if doc is not None:
+            top_label_box = top.get("rowLabelBox")
+            top_y = top_label_box["y0"] if top_label_box else top["position"]["y"]
+            xs = [p.get("rowLabelBox", {}).get("x0", p["position"]["x"]) for p in trailing]
+            xs += [p["position"]["x"] + 80 for p in trailing]
+            divider_line = _find_divider_line_above(doc[page_num - 1], top_y, min(xs), max(xs))
+
         blocks.append({
             "blockId": f"trailing_{block_counter:03d}",
             "pageNumber": page_num,
             "collection": collection,
+            "dividerLine": divider_line,
             "items": [
                 {
                     "placeholderId": p["placeholderId"],
@@ -472,6 +509,7 @@ def _format_repeating_value(
     date_format: str | None,
     currency_decimal_places: int,
     currency_thousands_separator: str,
+    currency_symbol: str = "",
 ) -> str:
     """Repeating-row items come from a nested array, not the dataset schema, so
     there's no declared field type to check - fall back to the subfield's own name
@@ -482,7 +520,11 @@ def _format_repeating_value(
         if formatted is not None:
             return formatted
     if any(k in name for k in ("amount", "amt", "price", "total", "balance", "fee")):
-        return format_currency_value(value, currency_decimal_places, currency_thousands_separator)
+        return format_currency_value(value, currency_decimal_places, currency_thousands_separator, currency_symbol)
+    if date_format:
+        range_formatted = format_date_range_value(value, date_format)
+        if range_formatted is not None:
+            return range_formatted
     return str(value)
 
 
@@ -497,6 +539,35 @@ def _row_height_for_columns(columns: list[dict[str, Any]], fallback_row_height: 
     return row_height, fontsize
 
 
+def _redact_trailing_block_original_position(doc: "fitz.Document", block: dict[str, Any]) -> None:
+    """Blank this block's static labels at their original (template-fixed) spot.
+
+    Must run before any overflow rows are drawn, not after: the table commonly
+    grows into the space this block used to occupy (that's the whole point of
+    relocating it), so redacting that space after the rows are drawn there would
+    erase real row content that now shares the same coordinates instead of the
+    stale label text it was meant to remove. Also erases the divider line (if any)
+    from its old spot - it gets redrawn just above the block's new position."""
+    items = block["items"]
+    divider = block.get("dividerLine")
+    if not any(item.get("labelBox") for item in items) and not divider:
+        return
+    original_page = doc[block["pageNumber"] - 1]
+    for item in items:
+        label_box = item.get("labelBox")
+        if label_box:
+            original_page.add_redact_annot(
+                fitz.Rect(label_box["x0"], label_box["y0"], label_box["x1"], label_box["y1"]),
+                fill=(1, 1, 1),
+            )
+    if divider:
+        original_page.add_redact_annot(
+            fitz.Rect(divider["x0"], divider["y"] - 1, divider["x1"], divider["y"] + 1),
+            fill=(1, 1, 1),
+        )
+    original_page.apply_redactions()
+
+
 def _render_trailing_block(
     doc: "fitz.Document",
     block: dict[str, Any],
@@ -509,28 +580,27 @@ def _render_trailing_block(
     gap: float,
     placeholder_values: dict[str, str],
 ) -> None:
-    """Redact this block's static labels at their original (template-fixed) spot
-    and redraw the whole block - labels and values together, relative spacing
-    preserved - immediately after the transaction table's actual last row, which
-    may be on a later page than the block's original one if the table overflowed."""
+    """Redraw this block - labels and values together, relative spacing preserved -
+    immediately after the transaction table's actual last row, which may be on a
+    later page than the block's original one if the table overflowed. The block's
+    original position must already be blanked via _redact_trailing_block_original_position
+    before any overflow rows were drawn (see append_repeating_rows)."""
     items = block["items"]
-    original_page = doc[block["pageNumber"] - 1]
-    for item in items:
-        label_box = item.get("labelBox")
-        if label_box:
-            original_page.add_redact_annot(
-                fitz.Rect(label_box["x0"], label_box["y0"], label_box["x1"], label_box["y1"]),
-                fill=(1, 1, 1),
-            )
-    if any(item.get("labelBox") for item in items):
-        original_page.apply_redactions()
-
     start_baseline = last_baseline + gap
     block_span = max((item["baselineOffset"] for item in items), default=0.0)
     target_page = last_page
     if start_baseline + block_span > page_height - bottom_margin:
         target_page = doc.new_page(width=page_width, height=page_height)
         start_baseline = top_margin
+
+    divider = block.get("dividerLine")
+    if divider and items:
+        first_top_y = start_baseline - items[0]["fontSize"] + 2
+        new_line_y = first_top_y - divider["gap"]
+        target_page.draw_line(
+            (divider["x0"], new_line_y), (divider["x1"], new_line_y),
+            color=tuple(divider.get("color") or (0, 0, 0)), width=divider.get("width", 1.0),
+        )
 
     for item in items:
         y = start_baseline + item["baselineOffset"]
@@ -560,6 +630,7 @@ def append_repeating_rows(
     date_format: str | None = None,
     currency_decimal_places: int = 2,
     currency_thousands_separator: str = ",",
+    currency_symbol: str = "",
     trailing_blocks: list[dict[str, Any]] | None = None,
     placeholder_values: dict[str, str] | None = None,
 ) -> bytes:
@@ -604,7 +675,8 @@ def append_repeating_rows(
             # gets moved after the real last row below - so it's excluded from this
             # boundary, freeing the space it used to statically reserve; bottom_margin
             # is still an absolute floor so rows never run into footer content.
-            trailing_ids = {item["placeholderId"] for item in trailing_by_group.get((page_num, collection), {}).get("items", [])}
+            block = trailing_by_group.get((page_num, collection))
+            trailing_ids = {item["placeholderId"] for item in (block.get("items") if block else [])}
             other_ys = [
                 p["position"]["y"] for p in placeholders
                 if p["pageNumber"] == page_num and p not in columns
@@ -612,6 +684,12 @@ def append_repeating_rows(
             ]
             candidate_limit = (min(other_ys) - 8) if other_ys else (page_height - bottom_margin)
             page_limit = min(candidate_limit, page_height - bottom_margin)
+
+            # Blank the trailing block's old static position now, before any
+            # overflow row is drawn into the space it freed up - see
+            # _redact_trailing_block_original_position for why the ordering matters.
+            if block:
+                _redact_trailing_block_original_position(doc, block)
 
             current_page = original_page
             current_limit = page_limit
@@ -650,7 +728,8 @@ def append_repeating_rows(
                         if value is None:
                             continue
                         text = _format_repeating_value(
-                            value, subfield, date_format, currency_decimal_places, currency_thousands_separator
+                            value, subfield, date_format, currency_decimal_places, currency_thousands_separator,
+                            currency_symbol,
                         )
                         current_page.insert_text(
                             (col["position"]["x"], y),
@@ -663,7 +742,6 @@ def append_repeating_rows(
                     last_page = current_page
                     y += group_row_height
 
-            block = trailing_by_group.get((page_num, collection))
             if block and block.get("items"):
                 _render_trailing_block(
                     doc, block, last_page, last_baseline, page_width, page_height,
@@ -673,6 +751,25 @@ def append_repeating_rows(
         return doc.tobytes()
     finally:
         doc.close()
+
+
+def _next_content_y_below(page: "fitz.Page", y0: float, min_gap: float = 4.0) -> float | None:
+    """The y-position of the nearest non-blank text below y0 on this page, or None
+    if nothing is. Used as a ceiling so a value that wraps to multiple lines never
+    grows down into whatever content the template already has there (a static
+    label's row, the next placeholder, etc.)."""
+    best = None
+    for block in page.get_text("dict").get("blocks", []):
+        if block.get("type") != 0:
+            continue
+        for line in block.get("lines", []):
+            for span in line.get("spans", []):
+                if not span.get("text", "").strip():
+                    continue
+                span_y = float(span["bbox"][1])
+                if span_y > y0 + min_gap and (best is None or span_y < best):
+                    best = span_y
+    return best
 
 
 def render_document(
@@ -727,6 +824,27 @@ def render_document(
                     if available_width > 0 and text_width > available_width:
                         line_height = size * 1.3
                         max_lines = int(text_width // available_width) + 2
+
+                        # Don't let the wrapped box grow into whatever the template
+                        # has on the next line down (e.g. a long "named insured" with
+                        # two joint policyholders wrapping onto - and overlapping -
+                        # the "POLICY TYPE" row beneath it). Shrink the font until it
+                        # fits in the room actually available before that content, down
+                        # to a floor - but never below what the text itself needs to
+                        # avoid being cut off: losing the customer's name entirely is a
+                        # worse outcome than a minimized, shrunk-font overlap in the
+                        # rare case where there truly isn't room for it at all.
+                        ceiling_y = _next_content_y_below(page, rect.y0)
+                        if ceiling_y is not None:
+                            available_height = max(line_height, ceiling_y - rect.y0 - 2)
+                            lines_that_fit = max(1, int(available_height // line_height))
+                            while max_lines > lines_that_fit and size > 6.0:
+                                size *= 0.9
+                                line_height = size * 1.3
+                                text_width = fitz.get_text_length(value, fontname="helv", fontsize=size)
+                                max_lines = int(text_width // available_width) + 2
+                                lines_that_fit = max(1, int(available_height // line_height))
+
                         box = fitz.Rect(rect.x0, rect.y0, page_width - right_margin, rect.y0 + line_height * max_lines)
                         page.insert_textbox(box, value, fontsize=size, fontname="helv", color=(0, 0, 0), align=0)
                     else:
